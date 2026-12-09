@@ -46,15 +46,29 @@ export const MarkPaidModal: React.FC<MarkPaidModalProps> = ({
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
 
+  const activeAccounts = useMemo(
+    () => accounts.filter((acc) => !acc.archived),
+    [accounts],
+  );
+
+  const preferredAccountArchived = Boolean(
+    payment?.accountId && accounts.some((a) => a.id === payment.accountId && a.archived),
+  );
+
   // Reset al abrir.
   React.useEffect(() => {
     if (isOpen) {
       setMode('choose');
-      setAccountId(payment?.accountId || defaultAccountId || accounts[0]?.id || '');
+      const preferredId =
+        (payment?.accountId && activeAccounts.some((a) => a.id === payment.accountId) ? payment.accountId : '')
+        || (defaultAccountId && activeAccounts.some((a) => a.id === defaultAccountId) ? defaultAccountId : '')
+        || activeAccounts[0]?.id
+        || '';
+      setAccountId(preferredId);
       setBusy(false);
       busyRef.current = false;
     }
-  }, [isOpen, payment, defaultAccountId, accounts]);
+  }, [isOpen, payment, defaultAccountId, activeAccounts]);
 
   const candidates = useMemo(() => {
     return payment ? getRecurringLinkCandidates(transactions, payment) : [];
@@ -127,7 +141,7 @@ export const MarkPaidModal: React.FC<MarkPaidModalProps> = ({
           {/* ── Registrar pago nuevo ── */}
           {mode === 'register' && (
             <div className="mt-5 space-y-4">
-              {accounts.length === 0 ? (
+              {activeAccounts.length === 0 ? (
                 <p className="text-sm text-destructive">Crea una cuenta primero para registrar el pago.</p>
               ) : (
                 <>
@@ -139,10 +153,15 @@ export const MarkPaidModal: React.FC<MarkPaidModalProps> = ({
                       onChange={(e) => setAccountId(e.target.value)}
                       className="input-base"
                     >
-                      {accounts.map((acc) => (
+                      {activeAccounts.map((acc) => (
                         <option key={acc.id} value={acc.id}>{acc.name}</option>
                       ))}
                     </select>
+                    {preferredAccountArchived && (
+                      <p className="mt-1.5 text-xs text-muted-foreground">
+                        La cuenta preferida anterior está archivada; se seleccionó una cuenta activa.
+                      </p>
+                    )}
                   </div>
                   <button
                     onClick={() => run(() => onRegister(payment, accountId), 'Pago registrado')}

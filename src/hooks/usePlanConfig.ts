@@ -14,6 +14,41 @@ import type { PlanConfig } from './useFinancialPlan';
 interface StoredPlanConfig {
   startMonth: string;
   declaredIncome: number;
+  autoSyncBudgets?: boolean;
+  payday?: number;
+}
+
+const START_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+function normalizePlanConfig(raw: unknown): PlanConfig | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const candidate = raw as Partial<StoredPlanConfig>;
+  if (
+    typeof candidate.startMonth !== 'string' ||
+    !START_MONTH_PATTERN.test(candidate.startMonth) ||
+    typeof candidate.declaredIncome !== 'number' ||
+    !Number.isFinite(candidate.declaredIncome) ||
+    candidate.declaredIncome <= 0
+  ) {
+    return null;
+  }
+
+  const normalized: PlanConfig = {
+    startMonth: candidate.startMonth,
+    declaredIncome: candidate.declaredIncome,
+  };
+  if (typeof candidate.autoSyncBudgets === 'boolean') {
+    normalized.autoSyncBudgets = candidate.autoSyncBudgets;
+  }
+  if (
+    typeof candidate.payday === 'number' &&
+    Number.isInteger(candidate.payday) &&
+    candidate.payday >= 1 &&
+    candidate.payday <= 31
+  ) {
+    normalized.payday = candidate.payday;
+  }
+  return normalized;
 }
 
 export function usePlanConfig(userId: string | null, authLoading = false) {
@@ -43,7 +78,7 @@ export function usePlanConfig(userId: string | null, authLoading = false) {
       if (cancelled) return;
       // snap inexistente → null: la cuenta no tiene plan, no heredar el anterior.
       setConfig(snap.exists()
-        ? { startMonth: (snap.data() as StoredPlanConfig).startMonth, declaredIncome: (snap.data() as StoredPlanConfig).declaredIncome }
+        ? normalizePlanConfig(snap.data() as StoredPlanConfig)
         : null);
       setLoading(false);
     }).catch(error => {
@@ -66,17 +101,13 @@ export function usePlanConfig(userId: string | null, authLoading = false) {
     if (userId || authLoading) return;
     // Invitado sin plan guardado → null: no heredar el plan de un usuario
     // autenticado anterior tras cerrar sesión (#6).
-    setConfig(localConfig
-      ? { startMonth: localConfig.startMonth, declaredIncome: localConfig.declaredIncome }
-      : null);
+    setConfig(normalizePlanConfig(localConfig));
     setLoading(false);
   }, [userId, localConfig, authLoading]);
 
   const saveConfig = useCallback(async (newConfig: PlanConfig | null) => {
     const session = sessionVersion.current;
-    const data: StoredPlanConfig | null = newConfig
-      ? { startMonth: newConfig.startMonth, declaredIncome: newConfig.declaredIncome }
-      : null;
+    const data: StoredPlanConfig | null = normalizePlanConfig(newConfig);
     try {
       if (userId) {
         const docRef = doc(db, `users/${userId}/settings/planConfig`);

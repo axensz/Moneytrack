@@ -217,3 +217,34 @@ describe('usePlanConfig — error de lectura (autenticado)', () => {
     expect(M.loggedErrors.length).toBeGreaterThan(0);
   });
 });
+
+describe('usePlanConfig — campos opcionales autoSyncBudgets y payday', () => {
+  it('conserva autoSyncBudgets y payday cuando existen en Firestore y al guardar', async () => {
+    const fullConfig = {
+      startMonth: '2026-06',
+      declaredIncome: 3_733_580,
+      autoSyncBudgets: true,
+      payday: 25,
+    };
+    M.getDocImpl.mockResolvedValueOnce({ exists: () => true, data: () => fullConfig });
+
+    const { result } = renderHook(() => usePlanConfig('u1'));
+    await waitFor(() => expect(result.current.config).toEqual(fullConfig));
+
+    const updated = { ...fullConfig, autoSyncBudgets: false };
+    await act(async () => {
+      await expect(result.current.saveConfig(updated)).resolves.toBe(true);
+    });
+    expect(result.current.config).toEqual(updated);
+  });
+
+  it('INV-10: descarta de forma segura configuraciones corruptas en localStorage', async () => {
+    localStorage.setItem(
+      'financialPlanConfig',
+      JSON.stringify({ startMonth: 'invalido', declaredIncome: -500 }),
+    );
+    const { result } = renderHook(() => usePlanConfig(null));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.config).toBeNull();
+  });
+});

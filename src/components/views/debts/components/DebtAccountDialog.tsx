@@ -78,11 +78,13 @@ export function DebtAccountDialog({
             disabled={isSubmitting}
           >
             <option value="">Sin cuenta</option>
-            {accounts.map(account => (
-              <option key={account.id} value={account.id}>
-                {account.name}{account.type === 'credit' ? ' · Tarjeta de crédito' : ''}
-              </option>
-            ))}
+            {accounts
+              .filter(account => !account.archived || account.id === debt.accountId)
+              .map(account => (
+                <option key={account.id} value={account.id}>
+                  {account.name}{account.type === 'credit' ? ' · Tarjeta de crédito' : ''}
+                </option>
+              ))}
           </select>
           <p className="mt-2 text-xs text-muted-foreground">
             Esta cuenta se usará para el saldo pendiente y los pagos futuros.

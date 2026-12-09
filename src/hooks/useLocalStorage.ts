@@ -40,6 +40,7 @@ function publishSameTabValue<T>(key: string, value: T): void {
 
 export function useLocalStorage<T>(key: string, initialValue: T) {
   const [value, setValue] = useState<T>(initialValue);
+  const [hydrated, setHydrated] = useState(false);
   const isInitialized = useRef(false);
 
   // Evita spamear el toast de cuota llena: solo mostramos uno por "racha"
@@ -74,6 +75,7 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
       // Si falla, mantener initialValue
     }
     isInitialized.current = true;
+    setHydrated(true);
   }, [key]);
 
   // Keep hook instances for the same key synchronized in this tab. Updating
@@ -152,5 +154,5 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
     }
   }, [key]);
 
-  return [value, setStoredValue] as const;
+  return [value, setStoredValue, hydrated] as const;
 }

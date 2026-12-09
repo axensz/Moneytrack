@@ -38,6 +38,7 @@ export function useRecurringPayments(
   externalPayments?: RecurringPayment[]
 ) {
   const {
+    ready: guestLedgerReady,
     recurringPayments: localPayments,
     mutate: mutateGuestLedger,
   } = useGuestLedger();
@@ -221,10 +222,13 @@ export function useRecurringPayments(
     stats,
   } = useRecurringUtils(recurringPayments, transactions);
 
+  const hydrated = externalPayments !== undefined ? true : (userId ? !loading : guestLedgerReady);
+
   return {
     // Data
     recurringPayments,
     loading,
+    hydrated,
     error,
     // CRUD
     addRecurringPayment,

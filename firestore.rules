@@ -1023,10 +1023,16 @@ service cloud.firestore {
         // settings/planConfig — configuración del plan financiero.
         allow create, update: if isOwner(userId)
           && settingId == 'planConfig'
-          && request.resource.data.keys().hasOnly(['startMonth', 'declaredIncome'])
+          && request.resource.data.keys().hasOnly(['startMonth', 'declaredIncome', 'autoSyncBudgets', 'payday'])
           && request.resource.data.startMonth is string
           && request.resource.data.startMonth.matches('[0-9]{4}-[0-9]{2}')
-          && isValidAmount(request.resource.data.declaredIncome);
+          && isValidAmount(request.resource.data.declaredIncome)
+          && (!('autoSyncBudgets' in request.resource.data.keys())
+              || request.resource.data.autoSyncBudgets is bool)
+          && (!('payday' in request.resource.data.keys())
+              || (request.resource.data.payday is int
+                  && request.resource.data.payday >= 1
+                  && request.resource.data.payday <= 31));
 
         // settings/beneficiaries — lista editable de Personas / Beneficiarios.
         allow create, update: if isOwner(userId)

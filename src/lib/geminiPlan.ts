@@ -73,6 +73,37 @@ export function buildPlanPrompt(plan: FinancialPlan, config: PlanConfig): string
     ? `\nINTELIGENCIA POR CUENTA:\n${accountLines.join('\n')}\n`
     : '';
 
+  const salaryLines: string[] = [];
+  if (plan.salaryPlan) {
+    const sp = plan.salaryPlan;
+    salaryLines.push(
+      `- Restante de salario por recibir este mes: ${formatCurrency(sp.remainingSalaryThisMonth)} (recibido ${formatCurrency(sp.salaryReceivedTowardsBase)} de ${formatCurrency(sp.monthlySalaryBase)}${sp.advancesReceivedThisMonth > 0 ? `, incluye ${formatCurrency(sp.advancesReceivedThisMonth)} en adelantos` : ''})`,
+    );
+    if (sp.bonusReceivedThisMonth > 0) {
+      salaryLines.push(
+        `- Prima / ingreso extraordinario aparte: ${formatCurrency(sp.bonusReceivedThisMonth)}`,
+      );
+    }
+    salaryLines.push(
+      `- Cupo de gasto variable del mes: ${formatCurrency(sp.variableSpendingCap)} (disponible ${formatCurrency(sp.variableRemainingThisMonth)} · ritmo seguro ${formatCurrency(sp.safeWeeklySpend)}/sem, ${formatCurrency(sp.safeDailySpend)}/día)`,
+    );
+    if (sp.recommendedCreditPaydown > 0) {
+      salaryLines.push(
+        `- Abono recomendado a tarjetas: ${formatCurrency(sp.recommendedCreditPaydown)}/mes`,
+      );
+    }
+    if (sp.categoryAllocations.length > 0) {
+      salaryLines.push(
+        ...sp.categoryAllocations.slice(0, 4).map(
+          cat => `  - Tope ${cat.category}: ${formatCurrency(cat.monthlyLimit)}/mes (lleva ${formatCurrency(cat.spentThisMonth)})`,
+        ),
+      );
+    }
+  }
+  const salarySection = salaryLines.length > 0
+    ? `\nSALARIO RESTANTE Y PLAN DE GASTO DEL MES:\n${salaryLines.join('\n')}\n`
+    : '';
+
   return `Eres un asesor financiero colombiano amigable. Da exactamente 3 consejos CORTOS, CONCRETOS y ACCIONABLES basados en estos datos.
 
 REGLAS:
@@ -107,7 +138,7 @@ ${drivers}
 
 PAGOS PROGRAMADOS DEL MES:
 ${recurring}
-${accountSection}
+${salarySection}${accountSection}
 HISTÓRICO:
 ${months}`;
 }

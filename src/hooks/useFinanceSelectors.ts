@@ -128,6 +128,7 @@ const selectRecurringDomain = (s: FinanceContextValue) => ({
   getDaysOverdue: s.getDaysOverdue,
   getPaymentHistory: s.getPaymentHistory,
   recurringStats: s.recurringStats,
+  recurringHydrated: s.recurringHydrated,
 }) as const;
 
 export function useRecurringDomain() {
@@ -159,6 +160,7 @@ export function useDebtsDomain() {
 
 const selectBudgetsDomain = (s: FinanceContextValue) => ({
   budgets: s.budgets,
+  budgetsHydrated: s.budgetsHydrated,
   addBudget: s.addBudget,
   updateBudget: s.updateBudget,
   deleteBudget: s.deleteBudget,

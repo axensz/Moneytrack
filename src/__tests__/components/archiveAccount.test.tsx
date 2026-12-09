@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { Account, NewTransaction } from '@/types/finance';
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -27,6 +27,10 @@ vi.mock('@/hooks/useFinanceSelectors', () => ({
 }));
 
 import { TransactionForm } from '@/components/shared/TransactionForm';
+import { DebtAccountDialog } from '@/components/views/debts/components/DebtAccountDialog';
+import { PaymentFormModal } from '@/components/views/recurring/components/PaymentFormModal';
+import { MarkPaidModal } from '@/components/views/recurring/components/MarkPaidModal';
+import type { Debt, RecurringPayment } from '@/types/finance';
 
 const activeAccount: Account = {
   id: 'activa',
@@ -100,5 +104,88 @@ describe('TransactionForm — las cuentas archivadas no son seleccionables al cr
     const options = within(select).getAllByRole('option').map(o => o.textContent?.trim());
     // Al estar seleccionada, la cuenta archivada sigue visible para no romper el movimiento.
     expect(options.some(label => label?.includes('Gold'))).toBe(true);
+  });
+});
+
+describe('Selectores secundarios — omiten cuentas archivadas', () => {
+  const sampleDebt: Debt = {
+    id: 'debt-1',
+    personName: 'Isabella',
+    type: 'lent',
+    originalAmount: 500_000,
+    remainingAmount: 500_000,
+    accountId: 'activa',
+    isSettled: false,
+    createdAt: new Date('2026-06-01'),
+  };
+
+  const sampleRecurring: RecurringPayment = {
+    id: 'rp-1',
+    name: 'Gym',
+    amount: 85_000,
+    category: 'Salud',
+    accountId: 'activa',
+    dueDay: 15,
+    frequency: 'monthly',
+    isActive: true,
+    createdAt: new Date('2026-06-01'),
+  };
+
+  it('DebtAccountDialog omite cuentas archivadas no asignadas', () => {
+    render(
+      <DebtAccountDialog
+        isOpen
+        debt={sampleDebt}
+        accounts={[activeAccount, archivedAccount]}
+        onClose={() => {}}
+        onSubmit={async () => {}}
+      />,
+    );
+    const select = screen.getByLabelText('Cuenta asociada') as HTMLSelectElement;
+    const labels = within(select).getAllByRole('option').map(o => o.textContent?.trim());
+    expect(labels.some(l => l?.includes('Bancolombia'))).toBe(true);
+    expect(labels.some(l => l?.includes('Gold'))).toBe(false);
+  });
+
+  it('PaymentFormModal omite cuentas archivadas al crear un pago periódico', () => {
+    render(
+      <PaymentFormModal
+        isOpen
+        editingPayment={null}
+        accounts={[activeAccount, archivedAccount]}
+        categories={['Salud', 'Servicios']}
+        onClose={() => {}}
+        onSubmit={async () => {}}
+      />,
+    );
+    const select = screen.getByLabelText('Cuenta preferida (opcional)') as HTMLSelectElement;
+    const labels = within(select).getAllByRole('option').map(o => o.textContent?.trim());
+    expect(labels.some(l => l?.includes('Bancolombia'))).toBe(true);
+    expect(labels.some(l => l?.includes('Gold'))).toBe(false);
+  });
+
+  it('MarkPaidModal solo muestra cuentas activas al registrar un pago periódico', () => {
+    render(
+      <MarkPaidModal
+        isOpen
+        payment={{ ...sampleRecurring, accountId: 'gold' }}
+        accounts={[activeAccount, archivedAccount]}
+        transactions={[]}
+        defaultAccountId="activa"
+        formatCurrency={n => `$${n}`}
+        onClose={() => {}}
+        onRegister={async () => {}}
+        onLinkExisting={async () => {}}
+      />,
+    );
+    fireEvent.click(screen.getByText('Registrar pago ahora'));
+    const select = screen.getByLabelText('¿Desde qué cuenta pagaste?') as HTMLSelectElement;
+    const labels = within(select).getAllByRole('option').map(o => o.textContent?.trim());
+    expect(labels.some(l => l?.includes('Bancolombia'))).toBe(true);
+    expect(labels.some(l => l?.includes('Gold'))).toBe(false);
+    expect(select.value).toBe('activa');
+    expect(
+      screen.getByText(/La cuenta preferida anterior está archivada/i),
+    ).toBeInTheDocument();
   });
 });

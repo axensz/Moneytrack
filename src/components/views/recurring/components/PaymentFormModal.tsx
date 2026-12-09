@@ -253,7 +253,7 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
                 className="input-base"
               >
                 <option value="">Sin preferencia</option>
-                {accounts.map((acc) => (
+                {accounts.filter((acc) => !acc.archived || acc.id === formData.accountId).map((acc) => (
                   <option key={acc.id} value={acc.id}>
                     {acc.name}
                   </option>

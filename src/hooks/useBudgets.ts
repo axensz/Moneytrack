@@ -29,7 +29,7 @@ export interface BudgetStatus {
 export function useBudgets(userId: string | null, transactions: Transaction[], externalBudgets?: Budget[]) {
   const [firestoreBudgets, setFirestoreBudgets] = useState<Budget[]>([]);
   const [loading, setLoading] = useState(true);
-  const [localBudgets, setLocalBudgets] = useLocalStorage<Budget[]>('budgets', []);
+  const [localBudgets, setLocalBudgets, localBudgetsHydrated] = useLocalStorage<Budget[]>('budgets', []);
   const hasExternalBudgets = externalBudgets !== undefined;
 
   // Firestore subscription — skip if data provided externally (centralized)
@@ -177,9 +177,12 @@ export function useBudgets(userId: string | null, transactions: Transaction[], e
     return { active, exceeded, warning, totalBudgeted, totalSpent };
   }, [budgetStatuses]);
 
+  const hydrated = hasExternalBudgets ? true : (userId ? !loading : localBudgetsHydrated);
+
   return {
     budgets,
     loading,
+    hydrated,
     addBudget,
     updateBudget,
     deleteBudget,

@@ -24,6 +24,8 @@ const mocks = vi.hoisted(() => ({
   recurringPayments: [] as RecurringPayment[],
   accounts: [] as Account[],
   hideBalances: false,
+  budgetsHydrated: true,
+  recurringHydrated: true,
 }));
 
 const tx = (overrides: Partial<Transaction>): Transaction => ({
@@ -41,6 +43,7 @@ const tx = (overrides: Partial<Transaction>): Transaction => ({
 vi.mock('../../hooks/useFinanceSelectors', () => ({
   useBudgetsDomain: () => ({
     budgets: mocks.budgets,
+    budgetsHydrated: mocks.budgetsHydrated,
     addBudget: mocks.addBudget,
     updateBudget: mocks.updateBudget,
     deleteBudget: mocks.deleteBudget,
@@ -62,6 +65,7 @@ vi.mock('../../hooks/useFinanceSelectors', () => ({
   }),
   useRecurringDomain: () => ({
     recurringPayments: mocks.recurringPayments,
+    recurringHydrated: mocks.recurringHydrated,
   }),
 }));
 
@@ -95,6 +99,8 @@ describe('FinancialPlanView — plan financiero accionable', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-07-15T12:00:00'));
     mocks.hideBalances = false;
+    mocks.budgetsHydrated = true;
+    mocks.recurringHydrated = true;
     mocks.budgets = [];
     mocks.budgetStatuses = [];
     mocks.recurringPayments = [];
@@ -254,6 +260,107 @@ describe('FinancialPlanView — plan financiero accionable', () => {
     expect(screen.getByText('Por venir')).toBeInTheDocument();
     expect(screen.getByText('Cierre estimado')).toBeInTheDocument();
     expect(screen.getAllByText(/120\.000/).length).toBeGreaterThan(0);
+  });
+
+  it('muestra el salario restante del mes y permite activar o ejecutar la sincronización de presupuestos', async () => {
+    mocks.addBudget.mockReset().mockResolvedValue(undefined);
+    mocks.updateBudget.mockReset().mockResolvedValue(undefined);
+    mocks.transactions = [
+      tx({ id: 'jun-sal', type: 'income', amount: 1_000_000, category: 'Salario', date: new Date('2026-06-25T12:00:00') }),
+      tx({ id: 'jun-food', amount: 400_000, category: 'Alimentación', date: new Date('2026-06-12T12:00:00') }),
+      tx({ id: 'jun-ent', amount: 150_000, category: 'Entretenimiento', date: new Date('2026-06-14T12:00:00') }),
+      tx({ id: 'jul-adv', type: 'income', amount: 250_000, category: 'Salario', description: 'TRANSF DE Pexto Colombia SAS', date: new Date('2026-07-06T12:00:00') }),
+    ];
+
+    render(<FinancialPlanView />);
+
+    expect(screen.getByText('Salario restante y plan de gasto')).toBeInTheDocument();
+    expect(screen.getByText('Restante de tu salario este mes')).toBeInTheDocument();
+    expect(screen.getByText(/750\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/Adelantos descontados/)).toBeInTheDocument();
+
+    // Activar sincronización automática guarda preferencia
+    const autoSwitch = screen.getByRole('switch', { name: 'Sincronizar presupuestos automáticamente' });
+    expect(autoSwitch).toHaveAttribute('aria-checked', 'false');
+    await act(async () => {
+      fireEvent.click(autoSwitch);
+      await Promise.resolve();
+    });
+    expect(mocks.saveConfig).toHaveBeenCalledWith({
+      startMonth: '2026-06',
+      declaredIncome: 1_000_000,
+      autoSyncBudgets: true,
+    });
+
+    // Sincronización manual crea presupuestos sugeridos
+    const syncBtn = screen.getByRole('button', { name: /Sincronizar ahora/i });
+    await act(async () => {
+      fireEvent.click(syncBtn);
+      await Promise.resolve();
+    });
+    expect(mocks.addBudget).toHaveBeenCalled();
+  });
+
+  it('sincroniza presupuestos automáticamente una sola vez cuando autoSyncBudgets está activo', async () => {
+    mocks.addBudget.mockReset().mockResolvedValue(undefined);
+    mocks.updateBudget.mockReset().mockResolvedValue(undefined);
+    mocks.planConfig = {
+      startMonth: '2026-06',
+      declaredIncome: 1_000_000,
+      autoSyncBudgets: true,
+    };
+
+    render(<FinancialPlanView />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // Debe haber creado los presupuestos para las categorías variables del historial (Alimentación y Entretenimiento)
+    expect(mocks.addBudget).toHaveBeenCalledTimes(2);
+  });
+
+  it('INV-1: bloquea la sincronización automática mientras budgetsHydrated es false', async () => {
+    mocks.addBudget.mockReset().mockResolvedValue(undefined);
+    mocks.budgetsHydrated = false;
+    mocks.planConfig = {
+      startMonth: '2026-06',
+      declaredIncome: 1_000_000,
+      autoSyncBudgets: true,
+    };
+
+    render(<FinancialPlanView />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mocks.addBudget).not.toHaveBeenCalled();
+  });
+
+  it('SPEC-6: permite editar payday opcional, usa área táctil >=44px en el switch y adapta etiqueta con <7 días', async () => {
+    vi.setSystemTime(new Date('2026-07-29T12:00:00')); // quedan 3 días en julio
+    render(<FinancialPlanView />);
+
+    expect(screen.getByText('Para los últimos 3 días')).toBeInTheDocument();
+    const autoSwitch = screen.getByRole('switch', { name: 'Sincronizar presupuestos automáticamente' });
+    expect(autoSwitch.className).toContain('min-h-11');
+    expect(autoSwitch.className).toContain('min-w-11');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar sueldo' }));
+    fireEvent.change(screen.getByLabelText('Día habitual de pago'), { target: { value: '26' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+      await Promise.resolve();
+    });
+
+    expect(mocks.saveConfig).toHaveBeenCalledWith({
+      startMonth: '2026-06',
+      declaredIncome: 1_000_000,
+      payday: 26,
+    });
   });
 });
 

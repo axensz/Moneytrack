@@ -11,7 +11,7 @@
  *  - Ciclo de facturación: la ventana [inicio, fin) del período actual.
  */
 
-import type { RecurringPayment } from '../types/finance';
+import type { RecurringPayment, Transaction } from '../types/finance';
 
 export interface ZonedDateTimeParts {
   year: number;
@@ -300,4 +300,80 @@ export const cycleKey = (
 ): string => {
   const { start } = getCycleWindow(payment, refDate);
   return `${start.getFullYear()}-${start.getMonth()}-${start.getDate()}`;
+};
+
+/** Convierte un valor de fecha a Date válida, o `null` si es corrupta (`Invalid Date`). */
+export const toValidDate = (
+  value: Date | string | number | null | undefined,
+): Date | null => {
+  if (value === null || value === undefined) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isFinite(date.getTime()) ? date : null;
+};
+
+/** Clave mensual canónica `YYYY-MM` en hora local. */
+export const monthKeyOf = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+
+/**
+ * Fecha de vencimiento de un pago periódico dentro de un mes/año concretos.
+ * Devuelve `null` si el pago está inactivo o si es anual y no corresponde a ese mes.
+ */
+export const recurringDueDateForMonth = (
+  payment: RecurringPayment,
+  year: number,
+  month: number,
+): Date | null => {
+  if (!payment.isActive) return null;
+  if (payment.frequency === 'yearly' && getYearlyAnchorMonth(payment, month) !== month) {
+    return null;
+  }
+  return new Date(year, month, effectiveDueDay(payment.dueDay, year, month));
+};
+
+/**
+ * Indexa una sola vez las transacciones pagadas vinculadas a pagos periódicos
+ * por `recurringPaymentId`, reduciendo verificaciones de O(R * T) a O(T + R).
+ */
+export const indexPaidRecurringTransactions = (
+  transactions: readonly Transaction[],
+): Map<string, Transaction[]> => {
+  const index = new Map<string, Transaction[]>();
+  for (const tx of transactions) {
+    if (!tx.paid || !tx.recurringPaymentId) continue;
+    const bucket = index.get(tx.recurringPaymentId);
+    if (bucket) bucket.push(tx);
+    else index.set(tx.recurringPaymentId, [tx]);
+  }
+  return index;
+};
+
+/**
+ * Determina si un pago periódico ya fue pagado en el ciclo que contiene `referenceDate`.
+ * Acepta un índice preconstruido (`O(1)` por pago) o la lista de transacciones.
+ */
+export const isRecurringPaidForCycle = (
+  payment: RecurringPayment,
+  source: readonly Transaction[] | ReadonlyMap<string, readonly Transaction[]>,
+  referenceDate: Date,
+): boolean => {
+  if (!payment.id) return false;
+  const candidates: readonly Transaction[] = source instanceof Map
+    ? (source.get(payment.id) ?? [])
+    : source;
+  if (candidates.length === 0) return false;
+
+  const targetKey = cycleKey(payment, referenceDate);
+  const { start, end } = getCycleWindow(payment, referenceDate);
+  const startMs = start.getTime();
+  const endMs = end.getTime();
+
+  return candidates.some(t => {
+    if (!t.paid || t.recurringPaymentId !== payment.id) return false;
+    if (t.recurringCycle) return t.recurringCycle === targetKey;
+    const txDate = toValidDate(t.date);
+    if (!txDate) return false;
+    const time = txDate.getTime();
+    return time >= startMs && time < endMs;
+  });
 };

@@ -59,7 +59,7 @@ export function TransactionImportReviewModal({
 }: TransactionImportReviewModalProps) {
   const isShortcutCandidate = candidate.source === 'android-shortcut';
   const shortcutAccountExists = isShortcutCandidate
-    && accounts.some(account => account.id === candidate.suggestedAccountId);
+    && accounts.some(account => account.id === candidate.suggestedAccountId && !account.archived);
   const shortcutCategoryExists = isShortcutCandidate
     && expenseCategories.includes(candidate.suggestedCategory);
   const shortcutSuggestionIsStale = isShortcutCandidate
@@ -299,9 +299,11 @@ export function TransactionImportReviewModal({
             onChange={event => handleAccountChange(event.target.value)}
           >
             <option value="">Selecciona una cuenta</option>
-            {accounts.filter(account => account.id).map(account => (
-              <option key={account.id} value={account.id}>{account.name}</option>
-            ))}
+            {accounts
+              .filter(account => account.id && (!account.archived || account.id === accountId))
+              .map(account => (
+                <option key={account.id} value={account.id}>{account.name}</option>
+              ))}
           </select>
           {isShortcutCandidate && shortcutSuggestionIsStale && (
             <p className="mt-1.5 text-xs text-warning">

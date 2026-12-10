@@ -35,26 +35,27 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   return (
     <BaseModal isOpen={isOpen} onClose={onClose} title="Acceder a MoneyTrack">
-      <div className="p-8 text-center">
+      <div className="p-4 sm:p-6 text-center">
         <div className="mb-6">
-          <p className="text-gray-600 dark:text-gray-300 mb-2">
+          <p className="text-foreground mb-2">
             Sincroniza tus finanzas en todos tus dispositivos.
           </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-muted-foreground">
             No perderás tus datos si borras el historial.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={handleGoogleLogin}
           disabled={isLoading}
           aria-busy={isLoading}
-          className="w-full flex items-center justify-center gap-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-white font-medium py-3 px-4 rounded-xl transition-[box-shadow,background-color] shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-white dark:disabled:hover:bg-gray-700 disabled:active:scale-100"
+          className="w-full min-h-11 flex items-center justify-center gap-3 bg-card border border-border hover:bg-muted hover:border-border-accent text-foreground font-medium py-3 px-4 rounded-xl transition-[box-shadow,background-color,border-color] shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {isLoading ? (
             <>
               <svg
-                className="w-5 h-5 animate-spin text-gray-500 dark:text-gray-300"
+                className="w-5 h-5 animate-spin text-muted-foreground"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
@@ -66,7 +67,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
             </>
           ) : (
             <>
-              <svg className="w-5 h-5" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.26.81-.58z" fill="#FBBC05" />
@@ -80,18 +81,19 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         {/* P-guest-hidden: el modo invitado era indescubrible (el modal solo
             ofrecía Google). Se divulga que la app es usable sin cuenta. */}
         <div className="mt-5 flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
-          <span className="text-xs text-gray-400 dark:text-gray-500">o</span>
-          <span className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-xs text-muted-foreground">o</span>
+          <span className="h-px flex-1 bg-border" />
         </div>
         <button
+          type="button"
           onClick={onClose}
           disabled={isLoading}
-          className="mt-4 w-full py-3 px-4 rounded-xl font-medium text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-4 w-full min-h-11 py-3 px-4 rounded-xl font-medium text-primary-on-surface hover:bg-primary/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           Continuar sin cuenta
         </button>
-        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-2 text-xs text-muted-foreground">
           Puedes usar MoneyTrack sin cuenta — tus datos se guardan solo en este dispositivo.
         </p>
       </div>

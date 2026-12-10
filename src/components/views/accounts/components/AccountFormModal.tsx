@@ -131,11 +131,11 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
       <div className="mt-2 text-xs rounded-lg bg-muted/40 border border-border p-2 space-y-0.5">
         <div className="flex justify-between">
           <span className="text-muted-foreground">{isCredit ? 'Deuda actual' : 'Saldo actual'}</span>
-          <span className="font-medium text-foreground">{formatCurrency(current)}</span>
+          <span className="font-medium font-mono tabular-nums text-foreground">{formatCurrency(current)}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">{isCredit ? 'Nueva deuda' : 'Nuevo saldo'}</span>
-          <span className="font-medium text-foreground">{formatCurrency(target)}</span>
+          <span className="font-medium font-mono tabular-nums text-foreground">{formatCurrency(target)}</span>
         </div>
         {noChange ? (
           <div className="flex justify-between">
@@ -146,7 +146,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
           <>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Ajuste a crear</span>
-              <span className={`font-semibold ${isIncome ? 'text-success' : 'text-destructive'}`}>
+              <span className={`font-semibold font-mono tabular-nums ${isIncome ? 'text-success' : 'text-destructive'}`}>
                 {signed}
               </span>
             </div>
@@ -176,7 +176,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
       onClose={onClose}
       closeOnBackdrop={false}
       title={editingAccount ? UI_TEXT.titles.editAccount : UI_TEXT.titles.newAccount}
-      titleIcon={<Wallet size={20} className="text-primary" />}
+      titleIcon={<Wallet size={20} className="text-primary-on-surface" aria-hidden="true" />}
       maxWidth="max-w-2xl"
     >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -217,7 +217,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                       setNewAccount({ ...newAccount, creditLimit: numValue });
                     }}
                     placeholder="0"
-                    className="input-base"
+                    className="input-base font-mono tabular-nums"
                   />
                 </div>
                 <div>
@@ -234,7 +234,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                       setNewAccount({ ...newAccount, monthlySpendingLimit: numValue });
                     }}
                     placeholder="Auto"
-                    className="input-base"
+                    className="input-base font-mono tabular-nums"
                   />
                   <p className="text-xs text-muted-foreground mt-1">
                     Si lo dejas en 0, MoneyTrack calcula un tope sugerido por cupo y liquidez.
@@ -249,7 +249,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                     value={interestRateInput}
                     onChange={handleInterestRateChange}
                     placeholder="23,99"
-                    className="input-base"
+                    className="input-base font-mono tabular-nums"
                   />
                   <p className="text-xs text-muted-foreground mt-1">
                     Opcional. Se usa para calcular intereses en cuotas.
@@ -300,7 +300,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                     const unformatted = unformatNumber(e.target.value);
                     setBalanceAdjustment(unformatted);
                   }}
-                  className="input-base"
+                  className="input-base font-mono tabular-nums"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
                   Ingresa el nuevo saldo deseado. Se creará un ajuste automático.
@@ -323,7 +323,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                     const unformatted = unformatNumber(e.target.value);
                     setBalanceAdjustment(unformatted);
                   }}
-                  className="input-base"
+                  className="input-base font-mono tabular-nums"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
                   Ingresa el monto real que debes. Se creará un ajuste automático.
@@ -371,7 +371,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                         setNewAccount({ ...newAccount, initialBalance: numValue });
                       }}
                       placeholder="0"
-                      className="input-base"
+                      className="input-base font-mono tabular-nums"
                     />
                   </div>
                 ) : (
@@ -412,7 +412,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                           setNewAccount({ ...newAccount, creditLimit: numValue });
                         }}
                         placeholder="0"
-                        className="input-base"
+                        className="input-base font-mono tabular-nums"
                       />
                     </div>
 
@@ -430,7 +430,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                           setNewAccount({ ...newAccount, monthlySpendingLimit: numValue });
                         }}
                         placeholder="Auto"
-                        className="input-base"
+                        className="input-base font-mono tabular-nums"
                       />
                       <p className="text-xs text-muted-foreground mt-1">
                         Si lo dejas en 0, se calcula automáticamente.
@@ -446,7 +446,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                         value={interestRateInput}
                         onChange={handleInterestRateChange}
                         placeholder="23,99"
-                        className="input-base"
+                        className="input-base font-mono tabular-nums"
                       />
                     </div>
 
@@ -485,15 +485,21 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
             )}
           </div>
 
-          <div className="flex gap-3 mt-6">
+          <div className="flex gap-3 mt-6 pt-4 border-t border-border">
             <button
+              type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="btn-submit disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-submit flex-1 sm:flex-none disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? UI_TEXT.states.saving : editingAccount ? UI_TEXT.actions.update : UI_TEXT.actions.create}
             </button>
-            <button onClick={onClose} disabled={isSubmitting} className="btn-cancel disabled:opacity-50 disabled:cursor-not-allowed">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="btn-cancel disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {UI_TEXT.actions.cancel}
             </button>
           </div>

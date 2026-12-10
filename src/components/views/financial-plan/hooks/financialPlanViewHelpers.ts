@@ -4,13 +4,6 @@ import { isRealBudgetExpense } from '../../../../utils/budgetPlanning';
 import { parseCurrency } from '../../../../utils/formatters';
 import { showToast } from '../../../../utils/toastHelpers';
 
-export interface SalaryActionItem {
-  key: string;
-  label: string;
-  message: string;
-  amount: number;
-}
-
 export interface PlanEmptyStateInfo {
   title: string;
   message: string;
@@ -79,30 +72,6 @@ export function buildPlanEmptyState(
     title: 'No hay suficientes datos',
     message: `Revisa el mes inicial (${planConfig.startMonth}) o agrega más movimientos pagados para generar el plan.`,
   };
-}
-
-export function buildSalaryActions(planConfig: PlanConfig | null): SalaryActionItem[] {
-  if (!planConfig) return [];
-  return [
-    {
-      key: 'savings',
-      label: 'Aparta para ahorro',
-      message: 'Meta mensual del 20% de tu sueldo.',
-      amount: planConfig.declaredIncome * 0.2,
-    },
-    {
-      key: 'needs',
-      label: 'Reserva para necesidades',
-      message: 'Límite mensual del 50% para vivienda, salud y demás gastos esenciales.',
-      amount: planConfig.declaredIncome * 0.5,
-    },
-    {
-      key: 'wants',
-      label: 'Reserva para gustos',
-      message: 'Límite mensual del 30% para compras personales y otros gastos discrecionales.',
-      amount: planConfig.declaredIncome * 0.3,
-    },
-  ];
 }
 
 export function parseValidatedIncomeConfig(

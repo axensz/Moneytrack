@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Clock, CreditCard, Shield, TrendingUp, Zap } from 'lucide-react';
+import { Clock, Shield, TrendingUp, Zap } from 'lucide-react';
 import type { FinancialPlan } from '../../../../hooks/useFinancialPlan';
 
 const formatCoverageMonths = (months: number): string => {
@@ -13,7 +13,7 @@ const formatCoverageMonths = (months: number): string => {
 };
 
 const emergencyIconColor = (fund: FinancialPlan['emergencyFund']): string => {
-  if (fund.monthlyExpenses <= 0) return 'text-gray-400';
+  if (fund.monthlyExpenses <= 0) return 'text-muted-foreground';
   if (fund.status === 'none') return 'text-destructive';
   return fund.status === 'building' ? 'text-warning' : 'text-success';
 };
@@ -29,10 +29,35 @@ const formatEmergencyProgressLabel = (fund: FinancialPlan['emergencyFund']): str
   return `${fund.monthsTo3m} ${fund.monthsTo3m === 1 ? 'mes' : 'meses'} al mínimo`;
 };
 
-const creditUtilizationMeta = (ratio: number) => {
-  if (ratio <= 0.3) return { color: 'text-success', label: 'sano' };
-  if (ratio <= 0.5) return { color: 'text-warning', label: 'medio' };
-  return { color: 'text-destructive', label: 'alto' };
+const getHistoryBarMetrics = (savingsRate: number): {
+  widthPct: number;
+  barTone: string;
+  textTone: string;
+  label: string;
+} => {
+  if (savingsRate === 0) {
+    return {
+      widthPct: 0,
+      barTone: 'bg-muted',
+      textTone: 'text-muted-foreground',
+      label: '0%',
+    };
+  }
+  const widthPct = Math.min(100, Math.max(6, (Math.abs(savingsRate) / 60) * 100));
+  if (savingsRate > 0) {
+    return {
+      widthPct,
+      barTone: 'bg-success',
+      textTone: 'text-success',
+      label: `+${savingsRate}%`,
+    };
+  }
+  return {
+    widthPct,
+    barTone: 'bg-destructive',
+    textTone: 'text-destructive',
+    label: `${savingsRate}%`,
+  };
 };
 
 export const PlanSavingsProjectionCard: React.FC<{
@@ -40,39 +65,43 @@ export const PlanSavingsProjectionCard: React.FC<{
   displayAmount: (amount: number) => string;
 }> = ({ plan, displayAmount }) => {
   const milestones = [
-    { months: 3, amount: plan.projection.in3Months, icon: <Clock size={14} /> },
-    { months: 6, amount: plan.projection.in6Months, icon: <TrendingUp size={14} /> },
-    { months: 12, amount: plan.projection.in12Months, icon: <Zap size={14} /> },
+    { months: 3, amount: plan.projection.in3Months, Icon: Clock },
+    { months: 6, amount: plan.projection.in6Months, Icon: TrendingUp },
+    { months: 12, amount: plan.projection.in12Months, Icon: Zap },
   ];
-  const creditMeta = plan.creditUtilization
-    ? creditUtilizationMeta(plan.creditUtilization.ratio)
-    : null;
 
   return (
-    <div className="card">
-      <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-4">Proyección de ahorro</h3>
-      <div className="grid grid-cols-3 gap-3 mb-4">
-        {milestones.map(item => (
-          <div key={item.months} className="rounded-xl p-4 text-center bg-gray-50 dark:bg-gray-800/50">
-            <div className="mx-auto mb-2 flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 bg-gray-100 dark:bg-gray-700/50">
-              {item.icon}
+    <section className="card h-full flex flex-col justify-between" aria-labelledby="plan-savings-projection-title">
+      <div>
+        <h3 id="plan-savings-projection-title" className="text-sm font-bold text-foreground mb-4">
+          Proyección de ahorro
+        </h3>
+
+        <div className="grid grid-cols-3 divide-x divide-border/60 border-y border-border/60 py-4 mb-4">
+          {milestones.map(item => (
+            <div key={item.months} className="px-2 text-center first:pl-0 last:pr-0">
+              <div className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                <item.Icon size={12} aria-hidden="true" />
+                <span>{item.months} meses</span>
+              </div>
+              <p className="mt-1 text-sm sm:text-base font-black font-mono tabular-nums text-foreground">
+                {displayAmount(item.amount)}
+              </p>
             </div>
-            <p className="text-sm font-black text-gray-900 dark:text-gray-100">{displayAmount(item.amount)}</p>
-            <p className="text-[10px] font-medium text-muted-foreground mt-0.5">{item.months} meses</p>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/50">
-        <div className="flex items-center justify-between mb-2">
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2">
-            <Shield size={14} className={emergencyIconColor(plan.emergencyFund)} />
-            <span className="text-xs font-bold text-gray-800 dark:text-gray-200">Fondo de emergencia</span>
+            <Shield size={14} className={emergencyIconColor(plan.emergencyFund)} aria-hidden="true" />
+            <span className="text-xs font-bold text-foreground">Fondo de emergencia</span>
           </div>
           {plan.emergencyFund.monthlyExpenses > 0 && (
-            <span className="text-xs font-bold text-gray-900 dark:text-gray-100">
+            <span className="text-xs font-bold font-mono tabular-nums text-foreground">
               {formatCoverageMonths(plan.emergencyFund.coverageMonths)}{' '}
-              <span className="font-normal text-muted-foreground">meses cubiertos</span>
+              <span className="font-sans font-normal text-muted-foreground">meses cubiertos</span>
             </span>
           )}
         </div>
@@ -80,41 +109,29 @@ export const PlanSavingsProjectionCard: React.FC<{
         {plan.emergencyFund.monthlyExpenses > 0 ? (
           <>
             <div className="relative">
-              <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-[width] duration-700 ${emergencyBarColor(plan.emergencyFund.status)}`}
+                  className={`h-full rounded-full transition-[width] duration-500 ${emergencyBarColor(plan.emergencyFund.status)}`}
                   style={{ width: `${Math.min(100, (plan.emergencyFund.coverageMonths / 6) * 100)}%` }}
                 />
               </div>
-              <div className="absolute -top-0.5 bottom-0 w-0.5 bg-gray-500 dark:bg-gray-400 rounded-full" style={{ left: '50%' }} />
+              <div
+                className="absolute -top-0.5 bottom-0 w-0.5 bg-muted-foreground/70 rounded-full"
+                style={{ left: '50%' }}
+              />
             </div>
-            <div className="flex justify-between mt-1.5 text-[10px] text-muted-foreground">
+            <div className="flex justify-between mt-1.5 text-[11px] text-muted-foreground">
               <span>mín 3 · ideal 6 meses</span>
               <span className="font-medium">{formatEmergencyProgressLabel(plan.emergencyFund)}</span>
             </div>
           </>
         ) : (
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             Registra tus gastos para calcular cuántos meses cubre tu fondo de emergencia.
           </p>
         )}
       </div>
-
-      {plan.creditUtilization && creditMeta && (
-        <div className="mt-3 flex items-center justify-between p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50">
-          <div className="flex items-center gap-2">
-            <CreditCard size={13} className="text-gray-400" />
-            <span className="text-[11px] text-gray-600 dark:text-gray-400">Uso de tarjetas</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className={`text-xs font-bold ${creditMeta.color}`}>
-              {Math.round(plan.creditUtilization.ratio * 100)}%
-            </span>
-            <span className="text-[10px] text-muted-foreground">{creditMeta.label}</span>
-          </div>
-        </div>
-      )}
-    </div>
+    </section>
   );
 };
 
@@ -128,41 +145,57 @@ export const PlanMonthlyHistoryCard: React.FC<{
   const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
   return (
-    <div className="card">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Histórico</h3>
-        <span className="text-[11px] text-muted-foreground font-medium">
-          Prom: {avgMonthlySavings >= 0 ? '+' : ''}{displayAmount(avgMonthlySavings)}/mes
+    <section className="card" aria-labelledby="plan-monthly-history-title">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 id="plan-monthly-history-title" className="text-sm font-bold text-foreground">
+          Histórico
+        </h3>
+        <span className="text-[11px] text-muted-foreground font-medium font-mono tabular-nums">
+          <span className="font-sans">Prom: </span>
+          {avgMonthlySavings >= 0 ? '+' : ''}
+          {displayAmount(avgMonthlySavings)}
+          <span className="font-sans">/mes</span>
         </span>
       </div>
-      <div className="space-y-1.5 max-h-56 overflow-y-auto scrollbar-thin pr-1">
-        {[...months].reverse().map(m => {
-          const barWidth = Math.min(100, Math.max(5, ((m.savingsRate + 30) / 80) * 100));
-          const isPositive = m.savingsRate >= 0;
-          const isCurrent = m.key === currentMonthKey;
+
+      <div className="space-y-1.5">
+        {[...months].reverse().map(month => {
+          const bar = getHistoryBarMetrics(month.savingsRate);
+          const isCurrent = month.key === currentMonthKey;
           return (
             <div
-              key={m.key}
-              className={`flex items-center gap-3 py-2.5 px-3 rounded-xl transition-colors ${isCurrent ? 'bg-surface-primary border border-border-accent' : 'hover:bg-muted/60'}`}
+              key={month.key}
+              className={`flex items-center gap-3 py-2 px-3 rounded-xl transition-colors ${
+                isCurrent
+                  ? 'bg-surface-primary border border-border-accent'
+                  : 'hover:bg-muted/60'
+              }`}
             >
-              <span className={`text-[11px] font-semibold w-14 shrink-0 ${isCurrent ? 'text-primary-on-surface' : 'text-muted-foreground'}`}>
-                {m.label}{isCurrent ? ' •' : ''}
+              <span
+                className={`text-[11px] font-semibold w-14 shrink-0 ${
+                  isCurrent ? 'text-primary-on-surface' : 'text-muted-foreground'
+                }`}
+              >
+                {month.label}
+                {isCurrent ? ' •' : ''}
               </span>
               <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-[width] duration-500 ${isPositive ? 'bg-success' : 'bg-destructive'}`}
-                  style={{ width: `${barWidth}%` }}
-                />
+                {bar.widthPct > 0 && (
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-500 ${bar.barTone}`}
+                    style={{ width: `${bar.widthPct}%` }}
+                  />
+                )}
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className={`text-xs font-bold tabular-nums ${isPositive ? 'text-success' : 'text-destructive'}`}>
-                  {isPositive ? '+' : ''}{m.savingsRate}%
-                </span>
-              </div>
+              <span
+                className={`text-xs font-bold font-mono tabular-nums w-12 text-right shrink-0 ${bar.textTone}`}
+              >
+                {bar.label}
+              </span>
             </div>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 };

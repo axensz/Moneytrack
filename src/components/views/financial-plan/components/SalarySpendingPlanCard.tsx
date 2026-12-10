@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, RefreshCw } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
 import type { BudgetSyncDiff, MonthlySalaryPlan } from '../../../../utils/salarySpendingPlan';
 import {
   CategoryAllocationsSection,
@@ -19,6 +19,8 @@ interface SalarySpendingPlanCardProps {
   displayAmount: (amount: number) => string;
   onToggleAutoSync: (nextEnabled: boolean) => void;
   onSyncNow: () => void;
+  /** 'full' incluye banner de salario y ritmo (uso standalone/tests); 'operational' asume resumen arriba. */
+  variant?: 'full' | 'operational';
 }
 
 function getPaceLabel(remainingDays: number): { title: string; suffix: string } {
@@ -51,7 +53,7 @@ function AutoBudgetSyncFooter({
 }) {
   const pendingSyncCount = syncDiff.toCreate.length + syncDiff.toUpdate.length;
   return (
-    <div className="border-t border-border pt-3.5 mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="border-t border-border/70 pt-4 mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
@@ -75,12 +77,9 @@ function AutoBudgetSyncFooter({
             />
           </span>
         </button>
-        <div className="min-w-0">
-          <p className="text-xs font-bold text-foreground">Sincronizar presupuestos automáticamente</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
-            Mantiene estos topes mensuales actualizados en Presupuestos cada mes.
-          </p>
-        </div>
+        <p className="text-xs font-medium text-foreground">
+          Sincronizar presupuestos automáticamente
+        </p>
       </div>
 
       <div className="shrink-0">
@@ -89,14 +88,14 @@ function AutoBudgetSyncFooter({
             type="button"
             onClick={onSyncNow}
             disabled={isSyncing}
-            className="min-h-11 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary-solid px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-11 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary-solid px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <RefreshCw size={13} className={isSyncing ? 'animate-spin' : ''} aria-hidden="true" />
             <span>{isSyncing ? 'Sincronizando…' : `Sincronizar ahora (${pendingSyncCount})`}</span>
           </button>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-muted px-3 py-1.5 text-[11px] font-semibold text-success">
-            <CheckCircle2 size={13} aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+            <CheckCircle2 size={14} aria-hidden="true" />
             Presupuestos al día
           </span>
         )}
@@ -105,18 +104,13 @@ function AutoBudgetSyncFooter({
   );
 }
 
-export function SalarySpendingPlanCard({
+function FullSalaryPacingBlock({
   salaryPlan,
-  autoSyncBudgets,
-  syncDiff,
-  isSyncing,
-  isSavingAutoSync,
   displayAmount,
-  onToggleAutoSync,
-  onSyncNow,
-}: SalarySpendingPlanCardProps) {
-  const [showBreakdown, setShowBreakdown] = useState(false);
-
+}: {
+  salaryPlan: MonthlySalaryPlan;
+  displayAmount: (amount: number) => string;
+}) {
   const variableBarTone =
     salaryPlan.variableUsedPct >= 100
       ? 'bg-destructive'
@@ -130,7 +124,7 @@ export function SalarySpendingPlanCard({
       : salaryPlan.safeWeeklySpend;
 
   return (
-    <section className="card" aria-labelledby="salary-spending-plan-title">
+    <>
       <SalaryPlanHeader
         monthLabel={salaryPlan.monthLabel}
         liquidAvailableNow={salaryPlan.liquidAvailableNow}
@@ -159,25 +153,26 @@ export function SalarySpendingPlanCard({
             {displayAmount(paceAmount)}
             <span className="text-xs font-sans font-semibold text-muted-foreground">{pace.suffix}</span>
           </p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
-            ~{displayAmount(salaryPlan.safeDailySpend)}/día · quedan{' '}
-            {salaryPlan.remainingDaysInMonth}{' '}
-            {salaryPlan.remainingDaysInMonth === 1 ? 'día' : 'días'}
+          <p className="mt-0.5 text-[11px] text-muted-foreground font-mono tabular-nums">
+            ~{displayAmount(salaryPlan.safeDailySpend)}
+            <span className="font-sans">
+              /día · quedan {salaryPlan.remainingDaysInMonth}{' '}
+              {salaryPlan.remainingDaysInMonth === 1 ? 'día' : 'días'}
+            </span>
           </p>
         </div>
 
         <div className="p-3 sm:p-3.5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-medium text-muted-foreground">Cupo variable restante</p>
-            <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">
+            <span className="text-[11px] font-semibold font-mono text-muted-foreground tabular-nums">
               {salaryPlan.variableUsedPct}% usado
             </span>
           </div>
           <p className="mt-1 text-lg font-black font-mono text-foreground tabular-nums">
             {displayAmount(salaryPlan.variableRemainingThisMonth)}
             <span className="text-xs font-sans font-normal text-muted-foreground">
-              {' '}
-              de {displayAmount(salaryPlan.variableSpendingCap)}
+              {' '}de {displayAmount(salaryPlan.variableSpendingCap)}
             </span>
           </p>
           <div className="mt-2 h-1.5 w-full rounded-full bg-muted overflow-hidden">
@@ -186,28 +181,79 @@ export function SalarySpendingPlanCard({
               style={{ width: `${Math.min(100, salaryPlan.variableUsedPct)}%` }}
             />
           </div>
-          {salaryPlan.unbudgetedVariableSpentThisMonth > 0 && (
-            <p className="mt-1.5 text-[10px] text-muted-foreground tabular-nums">
-              Otros gastos fuera de tope este mes:{' '}
-              <span className="font-semibold text-foreground">
-                {displayAmount(salaryPlan.unbudgetedVariableSpentThisMonth)}
-              </span>
-            </p>
-          )}
         </div>
       </div>
+    </>
+  );
+}
 
-      <MonthlyDistributionSection
-        salaryPlan={salaryPlan}
-        showBreakdown={showBreakdown}
-        onToggleBreakdown={() => setShowBreakdown(prev => !prev)}
-        displayAmount={displayAmount}
-      />
+export function SalarySpendingPlanCard({
+  salaryPlan,
+  autoSyncBudgets,
+  syncDiff,
+  isSyncing,
+  isSavingAutoSync,
+  displayAmount,
+  onToggleAutoSync,
+  onSyncNow,
+  variant = 'full',
+}: SalarySpendingPlanCardProps) {
+  const [showBreakdown, setShowBreakdown] = useState(false);
+  const [showSplit, setShowSplit] = useState(false);
 
-      <CategoryAllocationsSection
-        allocations={salaryPlan.categoryAllocations}
-        displayAmount={displayAmount}
-      />
+  return (
+    <section className="card" aria-labelledby="salary-spending-plan-title">
+      {variant === 'full' ? (
+        <>
+          <FullSalaryPacingBlock salaryPlan={salaryPlan} displayAmount={displayAmount} />
+          <MonthlyDistributionSection
+            salaryPlan={salaryPlan}
+            showBreakdown={showBreakdown}
+            onToggleBreakdown={() => setShowBreakdown(prev => !prev)}
+            displayAmount={displayAmount}
+          />
+          <CategoryAllocationsSection
+            allocations={salaryPlan.categoryAllocations}
+            displayAmount={displayAmount}
+          />
+        </>
+      ) : (
+        <>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3 id="salary-spending-plan-title" className="text-sm font-bold text-foreground">
+              Topes por categoría
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowSplit(prev => !prev)}
+              aria-expanded={showSplit}
+              className="min-h-11 -my-2 inline-flex items-center gap-1 rounded-lg px-2 text-xs font-semibold text-primary-on-surface hover:bg-primary/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span>{showSplit ? 'Ocultar reparto' : 'Ver reparto del mes'}</span>
+              {showSplit
+                ? <ChevronUp size={14} aria-hidden="true" />
+                : <ChevronDown size={14} aria-hidden="true" />}
+            </button>
+          </div>
+
+          {showSplit && (
+            <div className="mb-4">
+              <MonthlyDistributionSection
+                salaryPlan={salaryPlan}
+                showBreakdown={showBreakdown}
+                onToggleBreakdown={() => setShowBreakdown(prev => !prev)}
+                displayAmount={displayAmount}
+              />
+            </div>
+          )}
+
+          <CategoryAllocationsSection
+            allocations={salaryPlan.categoryAllocations}
+            displayAmount={displayAmount}
+            collapsibleLimit={3}
+          />
+        </>
+      )}
 
       {salaryPlan.categoryAllocations.length > 0 && (
         <AutoBudgetSyncFooter

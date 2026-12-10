@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Calendar,
   ChevronDown,
@@ -47,7 +47,7 @@ export function SalaryPlanHeader({
   displayAmount: (amount: number) => string;
 }) {
   const formattedMonth = monthLabel
-    ? monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)
+    ? monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1).toLowerCase()
     : '';
   return (
     <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
@@ -187,59 +187,62 @@ export function MonthlyDistributionSection({
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <div className="rounded-xl bg-muted/60 p-2.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:divide-x divide-border/60 py-3 border-y border-border/60">
+        <div className="pr-3">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             <Calendar size={11} aria-hidden="true" />
             <span>Fijos del mes</span>
           </div>
-          <p className="mt-1 text-xs font-black text-foreground tabular-nums">
+          <p className="mt-1 text-sm font-black font-mono text-foreground tabular-nums">
             {displayAmount(salaryPlan.fixedCommitmentsTotal)}
           </p>
           {salaryPlan.fixedPendingThisMonth > 0 && (
-            <p className="mt-0.5 text-[10px] text-muted-foreground tabular-nums">
-              {displayAmount(salaryPlan.fixedPendingThisMonth)} pendientes
+            <p className="mt-0.5 text-[11px] font-mono text-muted-foreground tabular-nums">
+              {displayAmount(salaryPlan.fixedPendingThisMonth)}{' '}
+              <span className="font-sans">pendientes</span>
             </p>
           )}
         </div>
 
-        <div className="rounded-xl bg-muted/60 p-2.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+        <div className="sm:px-3">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             <ShoppingBag size={11} aria-hidden="true" />
             <span>Gasto variable</span>
           </div>
-          <p className="mt-1 text-xs font-black text-foreground tabular-nums">
+          <p className="mt-1 text-sm font-black font-mono text-foreground tabular-nums">
             {displayAmount(salaryPlan.variableSpendingCap)}
           </p>
-          <p className="mt-0.5 text-[10px] text-muted-foreground tabular-nums">
-            ~{displayAmount(salaryPlan.monthlyWeeklyTarget)}/sem
+          <p className="mt-0.5 text-[11px] font-mono text-muted-foreground tabular-nums">
+            ~{displayAmount(salaryPlan.monthlyWeeklyTarget)}
+            <span className="font-sans">/sem</span>
           </p>
         </div>
 
         {salaryPlan.recommendedCreditPaydown > 0 && (
-          <div className="rounded-xl bg-muted/60 p-2.5">
-            <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+          <div className="pr-3 sm:px-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
               <CreditCard size={11} aria-hidden="true" />
               <span>Abono tarjetas</span>
             </div>
-            <p className="mt-1 text-xs font-black text-foreground tabular-nums">
+            <p className="mt-1 text-sm font-black font-mono text-foreground tabular-nums">
               {displayAmount(salaryPlan.recommendedCreditPaydown)}
             </p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground tabular-nums">
-              de {displayAmount(salaryPlan.creditCardDebtTotal)}
+            <p className="mt-0.5 text-[11px] font-mono text-muted-foreground tabular-nums">
+              <span className="font-sans">de </span>
+              {displayAmount(salaryPlan.creditCardDebtTotal)}
             </p>
           </div>
         )}
 
-        <div className="rounded-xl bg-muted/60 p-2.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+        <div className="sm:pl-3">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             <PiggyBank size={11} aria-hidden="true" />
             <span>Ahorro / colchón</span>
           </div>
-          <p className="mt-1 text-xs font-black text-success tabular-nums">
+          <p className="mt-1 text-sm font-black font-mono text-success tabular-nums">
             {displayAmount(salaryPlan.recommendedSavings)}
           </p>
-          <p className="mt-0.5 text-[10px] text-muted-foreground">
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
             {salaryPlan.creditCardDebtTotal > 0 ? 'reserva base' : 'meta mensual'}
           </p>
         </div>
@@ -279,44 +282,67 @@ export function MonthlyDistributionSection({
 export function CategoryAllocationsSection({
   allocations,
   displayAmount,
+  collapsibleLimit,
 }: {
   allocations: readonly CategorySpendingAllocation[];
   displayAmount: (amount: number) => string;
+  collapsibleLimit?: number;
 }) {
+  const [expanded, setExpanded] = useState(false);
   if (allocations.length === 0) return null;
 
+  const limit = collapsibleLimit && !expanded ? collapsibleLimit : allocations.length;
+  const visibleItems = allocations.slice(0, limit);
+  const hiddenCount = Math.max(0, allocations.length - visibleItems.length);
+
   return (
-    <div className="mb-4">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs font-bold text-foreground">Topes sugeridos por categoría</p>
-        <span className="text-[10px] text-muted-foreground">mensual · semanal</span>
-      </div>
-      <div className="divide-y divide-border/60 rounded-xl bg-muted/40 px-3">
-        {allocations.map(item => {
+    <div className="mb-1">
+      {!collapsibleLimit && (
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-bold text-foreground">Topes sugeridos por categoría</p>
+          <span className="text-[10px] text-muted-foreground">mensual · semanal</span>
+        </div>
+      )}
+      <div className="divide-y divide-border/60">
+        {visibleItems.map(item => {
           const barColor =
             item.status === 'exceeded' ? 'bg-destructive' : item.status === 'warning' ? 'bg-warning' : 'bg-primary';
           const statusText =
             item.status === 'exceeded' ? 'text-destructive' : item.status === 'warning' ? 'text-warning' : 'text-muted-foreground';
           return (
-            <div key={item.category} className="py-2.5">
+            <div key={item.category} className="py-2.5 first:pt-1">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-semibold text-foreground truncate">{item.category}</span>
-                <div className="flex items-baseline gap-1.5 shrink-0 font-mono tabular-nums">
-                  <span className="text-xs font-black text-foreground">{displayAmount(item.monthlyLimit)}</span>
-                  <span className="text-[10px] font-sans text-muted-foreground">({displayAmount(item.weeklyLimit)}/sem)</span>
-                </div>
+                <span className={`text-xs font-mono tabular-nums shrink-0 ${statusText}`}>
+                  <strong className="text-foreground">{displayAmount(item.spentThisMonth)}</strong>
+                  {' / '}
+                  {displayAmount(item.monthlyLimit)}
+                </span>
               </div>
               <div className="mt-1.5 h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                <div className={`h-full rounded-full transition-[width] duration-500 ${barColor}`} style={{ width: `${Math.min(100, item.pctUsed)}%` }} />
-              </div>
-              <div className="mt-1 flex items-center justify-between text-[10px] tabular-nums">
-                <span className={statusText}>Llevas {displayAmount(item.spentThisMonth)} ({item.pctUsed}%)</span>
-                <span className="text-muted-foreground">Quedan {displayAmount(item.remainingThisMonth)}</span>
+                <div
+                  className={`h-full rounded-full transition-[width] duration-500 ${barColor}`}
+                  style={{ width: `${Math.min(100, item.pctUsed)}%` }}
+                />
               </div>
             </div>
           );
         })}
       </div>
+
+      {collapsibleLimit && allocations.length > collapsibleLimit && (
+        <button
+          type="button"
+          onClick={() => setExpanded(prev => !prev)}
+          aria-expanded={expanded}
+          className="mt-1 min-h-11 inline-flex items-center gap-1 text-xs font-semibold text-primary-on-surface hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+        >
+          <span>{expanded ? 'Ver menos categorías' : `Ver ${hiddenCount} categorías más`}</span>
+          {expanded
+            ? <ChevronUp size={13} aria-hidden="true" />
+            : <ChevronDown size={13} aria-hidden="true" />}
+        </button>
+      )}
     </div>
   );
 }

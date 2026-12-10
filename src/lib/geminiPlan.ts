@@ -151,7 +151,7 @@ export async function getFinancialAdvice(plan: FinancialPlan, config: PlanConfig
     const response = await client.models.generateContent({
       model: getGeminiModel(),
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      config: { temperature: 0.7, maxOutputTokens: 2048 },
+      config: { temperature: 0.7, maxOutputTokens: 8192 },
     });
     return response.text || 'No se pudo generar consejos.';
   } catch (error) {

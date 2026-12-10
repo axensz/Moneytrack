@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useUIPreferences } from '../../../../contexts/UIPreferencesContext';
 import { useAuth } from '../../../../hooks/useAuth';
 import { useAutoBudgetSync } from '../../../../hooks/useAutoBudgetSync';
-import { useBudgetRecommendations } from '../../../../hooks/useBudgetRecommendations';
 import { useFinancialPlan, type PlanConfig } from '../../../../hooks/useFinancialPlan';
 import {
   useAccountDomain,
@@ -19,13 +18,12 @@ import { showToast } from '../../../../utils/toastHelpers';
 import {
   buildPlanEmptyState,
   buildPlanLiveContext,
-  buildSalaryActions,
   parseValidatedIncomeConfig,
   type PlanEmptyStateInfo,
-  type SalaryActionItem,
 } from './financialPlanViewHelpers';
+import type { FinancialPlanSectionTab } from '../components/PlanSectionTabs';
 
-export type { PlanEmptyStateInfo, SalaryActionItem };
+export type { PlanEmptyStateInfo, FinancialPlanSectionTab };
 
 const notifyBudgetSyncResult = (
   result: { created: number; updated: number },
@@ -131,12 +129,12 @@ function useFinancialPlanControls(input: {
   planConfig: PlanConfig | null;
   saveConfig: (config: PlanConfig) => Promise<boolean>;
   clearConfig: () => Promise<boolean>;
-  onUseBudgetSuggestion?: (category: string, suggestedLimit: number) => void;
 }) {
-  const { planConfig, saveConfig, clearConfig, onUseBudgetSuggestion } = input;
+  const { planConfig, saveConfig, clearConfig } = input;
   const [showSetup, setShowSetup] = useState(false);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [planMinimized, setPlanMinimized] = useState(false);
+  const [activeSectionTab, setActiveSectionTab] = useState<FinancialPlanSectionTab>('month');
   const [setupForm, setSetupForm] = useState({
     startMonth: monthKeyOf(new Date()),
     income: '',
@@ -171,21 +169,15 @@ function useFinancialPlanControls(input: {
     }
   };
 
-  const handleUseRecommendation = (category: string, suggestedLimit: number) => {
-    if (!onUseBudgetSuggestion) return;
-    onUseBudgetSuggestion(category, suggestedLimit);
-    showToast.success('Sugerencia lista en Presupuestos');
-  };
-
   return {
     showSetup, setShowSetup,
     showCloseConfirm, setShowCloseConfirm,
     planMinimized, setPlanMinimized,
+    activeSectionTab, setActiveSectionTab,
     setupForm, setSetupForm,
     ...incomeControls,
     handleSetupSubmit,
     handleClosePlan,
-    handleUseRecommendation,
   };
 }
 
@@ -203,9 +195,7 @@ const isAutoBudgetSyncReady = (flags: {
   && flags.hasPlan
 );
 
-export function useFinancialPlanViewState(
-  onUseBudgetSuggestion?: (category: string, suggestedLimit: number) => void
-) {
+export function useFinancialPlanViewState() {
   const { budgets, addBudget, updateBudget, budgetsHydrated } = useBudgetsDomain();
   const { categories } = useCategoryDomain();
   const { transactions, balanceTransactions } = useTransactionDomain();
@@ -245,20 +235,24 @@ export function useFinancialPlanViewState(
     onError: notifyBudgetSyncError,
   });
 
-  const budgetAnalysis = useBudgetRecommendations(planTransactions, budgets, planConfig?.declaredIncome);
   const planEmptyState = useMemo(
     () => buildPlanEmptyState(planConfig, planTransactions),
     [planConfig, planTransactions]
   );
   const controls = useFinancialPlanControls({
-    planConfig, saveConfig, clearConfig, onUseBudgetSuggestion,
+    planConfig, saveConfig, clearConfig,
   });
+
+  const diagnosticsAlertCount = plan
+    ? plan.accountInsights.liquidityRisks.length
+    : 0;
+  const hasLiquidityRisk = diagnosticsAlertCount > 0;
 
   return {
     planConfig, planLoading, balancesReady, plan, budgetSyncDiff,
     isSyncingBudgets, syncBudgetsNow,
-    visibleRecommendations: budgetAnalysis?.recommendations.slice(0, 3) ?? [],
-    salaryActions: buildSalaryActions(planConfig),
+    diagnosticsAlertCount,
+    hasLiquidityRisk,
     planEmptyState,
     displayAmount: (amount: number) => (hideBalances ? '\u2022\u2022\u2022\u2022\u2022\u2022' : formatCurrency(amount)),
     ...controls,

@@ -90,14 +90,14 @@ const StatCard: React.FC<StatCardProps> = ({
   const colors = colorClasses[colorScheme];
 
   return (
-    <div className={`${colors.bg} rounded-xl p-4`}>
-      <div className="flex items-center gap-2 mb-2">
-        <Icon size={18} className={colors.icon} />
+    <div className={`${colors.bg} rounded-xl p-3 sm:p-4 flex flex-col justify-between`}>
+      <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
+        <Icon size={16} className={`${colors.icon} shrink-0`} aria-hidden="true" />
         <span className={`text-xs font-medium ${colors.icon}`}>{label}</span>
       </div>
       <p
-        className={`font-bold text-gray-900 dark:text-gray-100 ${
-          isLargeText ? 'text-2xl' : 'text-lg'
+        className={`font-bold font-mono tabular-nums text-foreground break-words ${
+          isLargeText ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
         }`}
       >
         {value}

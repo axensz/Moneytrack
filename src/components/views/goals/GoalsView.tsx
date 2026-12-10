@@ -150,16 +150,28 @@ export const GoalsView: React.FC = () => {
   const displayAmount = (amount: number) => hideBalances ? '••••••' : formatCurrency(amount);
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div className="space-y-6 pb-16 lg:pb-0 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="card">
         {/* Header con descripción */}
-        <div className="mb-6">
-          <h2 id="view-heading-goals" tabIndex={-1} className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {sectionTitle('goals')}
-          </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Define y alcanza tus objetivos financieros
-          </p>
+        <div className="mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 id="view-heading-goals" tabIndex={-1} className="text-xl font-bold text-foreground">
+                {sectionTitle('goals')}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Define y alcanza tus objetivos financieros
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleToggleGoalForm}
+              className="btn-primary w-full sm:w-auto text-sm"
+            >
+              <NewIcon size={16} aria-hidden="true" />
+              {UI_TEXT.actions.newFeminine} meta
+            </button>
+          </div>
           {/* P-goals-isolated: las metas son un seguimiento informativo aparte.
               "Agregar ahorro" solo incrementa un contador; NO descuenta dinero de
               ninguna cuenta. Se divulga para evitar que el usuario crea que el
@@ -172,56 +184,46 @@ export const GoalsView: React.FC = () => {
           </div>
         </div>
 
-        {/* Stats - planas y neutras (las metas son seguimiento, no estado) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <Target className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Metas activas</span>
+        {/* Stats - tira plana sin tarjetas anidadas */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <Target className="text-muted-foreground shrink-0" size={15} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Metas activas</span>
             </div>
-            <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">{goalStats.activeCount}</p>
+            <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-foreground">{goalStats.activeCount}</p>
           </div>
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <Target className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Objetivo total</span>
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <Target className="text-muted-foreground shrink-0" size={15} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Objetivo total</span>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">{displayAmount(goalStats.totalTarget)}</p>
+            <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-foreground break-words">{displayAmount(goalStats.totalTarget)}</p>
           </div>
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle2 className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Ahorrado</span>
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <CheckCircle2 className="text-muted-foreground shrink-0" size={15} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Ahorrado</span>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">{displayAmount(goalStats.totalSaved)}</p>
+            <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-foreground break-words">{displayAmount(goalStats.totalSaved)}</p>
           </div>
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <Trophy className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Completadas</span>
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <Trophy className="text-muted-foreground shrink-0" size={15} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Completadas</span>
             </div>
-            <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">{goalStats.completedCount}</p>
+            <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-foreground">{goalStats.completedCount}</p>
           </div>
         </div>
 
-        {/* Header con botón */}
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Mis metas
-          </h3>
-          <button
-            type="button"
-            onClick={handleToggleGoalForm}
-            className="btn-primary text-sm"
-          >
-            <NewIcon size={16} />
-            {UI_TEXT.actions.newFeminine} meta
-          </button>
-        </div>
+        {/* Subtítulo sección */}
+        <h3 className="text-base font-semibold text-foreground mb-3">
+          Mis metas
+        </h3>
 
         {/* Form */}
         {showForm && (
-          <form aria-labelledby="new-goal-title" onSubmit={handleSubmit} noValidate className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-4 space-y-3">
+          <form aria-labelledby="new-goal-title" onSubmit={handleSubmit} noValidate className="bg-muted/50 border border-border rounded-xl p-4 mb-4 space-y-3">
             <h4 id="new-goal-title" className="sr-only">Nueva meta</h4>
             <div>
               <label htmlFor="new-goal-name" className="block text-xs font-medium text-muted-foreground mb-1">Nombre de la meta</label>
@@ -247,7 +249,7 @@ export const GoalsView: React.FC = () => {
                 value={formatNumberForInput(formData.targetAmount)}
                 onChange={e => setFormData(f => ({ ...f, targetAmount: unformatNumber(e.target.value) }))}
                 placeholder="Monto objetivo (COP)"
-                className="input-base"
+                className="input-base font-mono tabular-nums"
                 aria-invalid={Boolean(formErrors.targetAmount)}
                 aria-describedby={formErrors.targetAmount ? 'new-goal-amount-error' : undefined}
               />
@@ -255,7 +257,7 @@ export const GoalsView: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="new-goal-date" className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
+              <label htmlFor="new-goal-date" className="text-xs font-medium text-muted-foreground mb-1 block">
                 Fecha límite (opcional)
               </label>
               <input
@@ -293,19 +295,19 @@ export const GoalsView: React.FC = () => {
             {activeGoals.map(({ goal, percentage, remaining, suggestedMonthly, daysRemaining, isOverdue }) => (
               <div
                 key={goal.id}
-                className="border rounded-xl p-4 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                className="border border-border rounded-xl p-4 bg-card"
               >
-                <div className="flex items-start justify-between mb-2">
-                  <div>
-                    <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="min-w-0">
+                    <span className="text-sm font-semibold text-foreground break-words">
                       {goal.name}
                     </span>
                     {goal.targetDate && (
                       <div className="flex items-center gap-1 mt-0.5">
                         {isOverdue ? (
-                          <Clock size={12} className="text-destructive" />
+                          <Clock size={12} className="text-destructive shrink-0" aria-hidden="true" />
                         ) : (
-                          <Calendar size={12} className="text-gray-400" />
+                          <Calendar size={12} className="text-muted-foreground shrink-0" aria-hidden="true" />
                         )}
                         <span className={`text-xs ${isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
                           {isOverdue
@@ -316,7 +318,7 @@ export const GoalsView: React.FC = () => {
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       aria-label={`Agregar ahorro a ${goal.name}`}
@@ -330,49 +332,50 @@ export const GoalsView: React.FC = () => {
                           setSavingsError(null);
                         }
                       }}
-                      className="p-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-success-muted px-3 text-xs font-semibold text-success transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       title="Agregar ahorro"
                     >
-                      <DollarSign size={16} />
+                      <DollarSign size={14} aria-hidden="true" />
+                      <span>Ahorrar</span>
                     </button>
                     <button
                       type="button"
                       aria-label={`Eliminar meta ${goal.name}`}
                       onClick={() => handleDelete(goal)}
-                      className="p-1.5 rounded-lg hover:bg-destructive-muted text-destructive"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive-muted hover:text-destructive transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       title="Eliminar"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
                 {/* Amounts */}
-                <div className="flex items-baseline gap-2 mb-2">
-                  <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                <div className="flex flex-wrap items-baseline gap-2 mb-2 font-mono tabular-nums">
+                  <span className="text-lg font-bold text-foreground">
                     {displayAmount(goal.currentAmount)}
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-xs font-sans text-muted-foreground">
                     de {displayAmount(goal.targetAmount)}
                   </span>
                 </div>
 
                 {/* Progress bar — marca mientras avanza, éxito al completar */}
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-2">
+                <div className="w-full bg-muted rounded-full h-2.5 mb-2 overflow-hidden">
                   <div
-                    className={`h-3 rounded-full transition-[width,background-color] duration-500 ${percentage >= 100 ? 'bg-success' : 'bg-primary'}`}
+                    className={`h-2.5 rounded-full transition-[width,background-color] duration-500 ${percentage >= 100 ? 'bg-success' : 'bg-primary'}`}
                     style={{ width: `${Math.min(100, percentage)}%` }}
                   />
                 </div>
 
-                <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
                   <span>{percentage >= 100 ? 'Completada' : `${Math.min(100, percentage)}% completado`}</span>
-                  <span>Faltan {displayAmount(remaining)}</span>
+                  <span className="font-mono">Faltan {displayAmount(remaining)}</span>
                 </div>
 
                 {suggestedMonthly && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1.5">
-                    <Lightbulb size={12} className="text-gray-400 shrink-0" />
+                  <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5 tabular-nums">
+                    <Lightbulb size={12} className="text-muted-foreground shrink-0" aria-hidden="true" />
                     Ahorra {displayAmount(suggestedMonthly)}/mes para alcanzar tu meta
                   </p>
                 )}
@@ -389,7 +392,7 @@ export const GoalsView: React.FC = () => {
                         value={formatNumberForInput(savingsAmount)}
                         onChange={e => setSavingsAmount(unformatNumber(e.target.value))}
                         placeholder="Monto a ahorrar"
-                        className="input-base flex-1 text-sm"
+                        className="input-base font-mono tabular-nums flex-1 text-sm"
                         aria-invalid={Boolean(savingsError)}
                         aria-describedby={savingsError ? `goal-savings-${goal.id}-error` : undefined}
                         autoFocus
@@ -405,9 +408,9 @@ export const GoalsView: React.FC = () => {
                           setSavingsAmount('');
                           setSavingsError(null);
                         }}
-                        className="p-2 text-gray-400 hover:text-gray-600"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <X size={16} />
+                        <X size={16} aria-hidden="true" />
                       </button>
                     </div>
                     {savingsError && <p id={`goal-savings-${goal.id}-error`} role="alert" className="mt-1 text-xs text-destructive">{savingsError}</p>}
@@ -423,9 +426,9 @@ export const GoalsView: React.FC = () => {
           </div>
         ) : (
           !showForm && (
-            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-              <Target size={40} className="mx-auto mb-3 opacity-30" />
-              <p className="text-sm">No hay metas de ahorro</p>
+            <div className="text-center py-8 text-muted-foreground">
+              <Target size={40} className="mx-auto mb-3 opacity-30" aria-hidden="true" />
+              <p className="text-sm font-medium text-foreground">No hay metas de ahorro</p>
               <p className="text-xs mt-1">Crea una meta para empezar a ahorrar con propósito</p>
             </div>
           )
@@ -437,7 +440,7 @@ export const GoalsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowCompleted(!showCompleted)}
-              className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+              className="min-h-11 inline-flex items-center px-2 rounded-lg text-sm text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {showCompleted ? 'Ocultar' : 'Mostrar'} completadas ({completedGoals.length})
             </button>
@@ -446,12 +449,12 @@ export const GoalsView: React.FC = () => {
                 {completedGoals.map(({ goal }) => (
                   <div key={goal.id} className="flex items-center justify-between p-3 bg-success-muted rounded-lg">
                     <div className="flex items-center gap-2">
-                      <Trophy size={16} className="text-warning" />
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <Trophy size={16} className="text-warning" aria-hidden="true" />
+                      <span className="text-sm font-medium text-foreground">
                         {goal.name}
                       </span>
                     </div>
-                    <span className="text-sm text-success font-medium">
+                    <span className="text-sm font-mono tabular-nums text-success font-semibold">
                       {displayAmount(goal.targetAmount)}
                     </span>
                   </div>
@@ -469,7 +472,7 @@ export const GoalsView: React.FC = () => {
         message={goalToDelete && (
           <>
             ¿Eliminar la meta{' '}
-            <span className="font-semibold text-gray-900 dark:text-white">{goalToDelete.name}</span>?
+            <span className="font-semibold text-foreground">{goalToDelete.name}</span>?
           </>
         )}
         confirmLabel={UI_TEXT.actions.delete}

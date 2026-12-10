@@ -87,18 +87,18 @@ export const RecurringPaymentCard: React.FC<RecurringPaymentCardProps> = memo(({
     const base = 'border rounded-xl overflow-hidden transition-colors';
 
     if (isPaid) {
-      return `${base} border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-900/10`;
+      return `${base} border-success/40 bg-success-muted/60`;
     }
 
     if (isPaymentOverdue) {
-      return `${base} border-rose-300 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-900/10`;
+      return `${base} border-destructive/50 bg-destructive-muted/60`;
     }
 
     if (daysUntilDue <= 3) {
-      return `${base} border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10`;
+      return `${base} border-warning/50 bg-warning-muted/60`;
     }
 
-    return `${base} border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800`;
+    return `${base} border-border bg-card`;
   };
 
   const getStatusIcon = () => {
@@ -106,7 +106,8 @@ export const RecurringPaymentCard: React.FC<RecurringPaymentCardProps> = memo(({
       return (
         <CheckCircle2
           size={18}
-          className="text-emerald-600 dark:text-emerald-400 flex-shrink-0"
+          className="text-success flex-shrink-0"
+          aria-hidden="true"
         />
       );
     }
@@ -115,7 +116,8 @@ export const RecurringPaymentCard: React.FC<RecurringPaymentCardProps> = memo(({
       return (
         <AlertTriangle
           size={18}
-          className="text-rose-600 dark:text-rose-400 flex-shrink-0"
+          className="text-destructive flex-shrink-0"
+          aria-hidden="true"
         />
       );
     }
@@ -124,12 +126,13 @@ export const RecurringPaymentCard: React.FC<RecurringPaymentCardProps> = memo(({
       return (
         <AlertTriangle
           size={18}
-          className="text-amber-600 dark:text-amber-400 flex-shrink-0"
+          className="text-warning flex-shrink-0"
+          aria-hidden="true"
         />
       );
     }
 
-    return <Clock size={18} className="text-muted-foreground flex-shrink-0" />;
+    return <Clock size={18} className="text-muted-foreground flex-shrink-0" aria-hidden="true" />;
   };
 
   const getDueText = () => {
@@ -152,18 +155,18 @@ export const RecurringPaymentCard: React.FC<RecurringPaymentCardProps> = memo(({
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
               {getStatusIcon()}
-              <h4 className="font-semibold text-gray-900 dark:text-gray-100 truncate">
+              <h4 className="font-semibold text-foreground truncate">
                 {payment.name}
               </h4>
-              <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-                <CategoryIcon size={12} />
+              <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                <CategoryIcon size={12} aria-hidden="true" />
                 {payment.category}
               </span>
               {isSoon && (
                 <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-warning-muted text-warning">
-                  <Clock size={12} />
+                  <Clock size={12} aria-hidden="true" />
                   {soonChipText}
                 </span>
               )}
@@ -206,12 +209,12 @@ export const RecurringPaymentCard: React.FC<RecurringPaymentCardProps> = memo(({
 
           {/* Amount */}
           <div className="text-right flex-shrink-0">
-            <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
+            <p className="text-xl font-bold font-mono tabular-nums text-foreground">
               {displayAmount(payment.amount)}
             </p>
             {isPaid && (
-              <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                <Check size={12} className="flex-shrink-0" />
+              <span className="inline-flex items-center gap-1 text-xs text-success font-medium">
+                <Check size={12} className="flex-shrink-0" aria-hidden="true" />
                 Pagado este mes
               </span>
             )}
@@ -219,40 +222,46 @@ export const RecurringPaymentCard: React.FC<RecurringPaymentCardProps> = memo(({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+        <div className="flex items-center justify-between gap-1.5 mt-4 pt-3 border-t border-border/70">
           <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-primary/10 transition-colors min-h-[36px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="text-sm text-muted-foreground hover:text-primary-on-surface flex items-center gap-1 px-2 py-2 rounded-lg hover:bg-primary/10 transition-colors min-h-[44px] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <History size={14} />
+            <History size={15} aria-hidden="true" />
             Historial
-            {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            {isExpanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
           </button>
 
-          <div className="flex gap-2">
+          <div className="flex items-center gap-1">
             {!isPaid && (
               <button
+                type="button"
                 onClick={onMarkPaid}
-                className="flex items-center gap-1.5 px-3 min-h-[36px] text-sm font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] text-xs sm:text-sm font-semibold text-success bg-success-muted hover:opacity-90 rounded-lg transition-opacity whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title="Marcar como pagado"
               >
-                <Check size={16} />
+                <Check size={15} aria-hidden="true" />
                 Ya pagó
               </button>
             )}
             <button
+              type="button"
               onClick={onEdit}
-              className="flex items-center justify-center p-2 min-h-[36px] min-w-[36px] text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label={`Editar ${payment.name}`}
+              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] text-muted-foreground hover:text-primary-on-surface hover:bg-primary/10 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               title="Editar"
             >
-              <Edit2 size={16} />
+              <Edit2 size={16} aria-hidden="true" />
             </button>
             <button
+              type="button"
               onClick={onDelete}
-              className="flex items-center justify-center p-2 min-h-[36px] min-w-[36px] text-muted-foreground hover:text-destructive hover:bg-destructive-muted rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+              aria-label={`Eliminar ${payment.name}`}
+              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] text-muted-foreground hover:text-destructive hover:bg-destructive-muted rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
               title="Eliminar"
             >
-              <Trash2 size={16} />
+              <Trash2 size={16} aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -208,10 +208,10 @@ export const UI_LABELS = {
 
 // Configuración de Toast notifications
 export const TOAST_CONFIG = {
-  position: 'top-center' as const,
+  position: 'top-right' as const,
   duration: 3000,
   containerStyle: {
-    top: 80, // Debajo del header para no tapar botones
+    top: 76, // Debajo del header y fuera de la barra de pestañas
   },
   style: {
     background: '#1f2937',

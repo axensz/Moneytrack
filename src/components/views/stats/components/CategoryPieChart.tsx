@@ -27,14 +27,37 @@ interface CategoryPieChartProps {
   formatCurrency: (amount: number) => string;
 }
 
-// Top 5 categorías + el resto agregado en "Otros". Slices y leyenda comparten
-// exactamente este conjunto, de modo que cada color del pastel aparece en la
-// leyenda (antes la leyenda solo mostraba 5 de 8 colores).
-const MAX_PIE_SLICES = 5;
+// Se muestran por separado las categorías con al menos 3 % del total (hasta 6).
+// El resto se agrupa en "Otras categorías", nombre distinto de la categoría real
+// "Otros". Slices y leyenda comparten este conjunto y los mismos colores.
+export const MIN_SLICE_SHARE = 0.03;
+export const MAX_PIE_SLICES = 6;
+export const OTHER_CATEGORIES_LABEL = 'Otras categorías';
+
+export function buildPieSlices(data: CategoryDataPoint[]): CategoryDataPoint[] {
+  const sorted = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
+  const total = sorted.reduce((sum, item) => sum + item.value, 0);
+  if (total <= 0) return sorted;
+  const main: CategoryDataPoint[] = [];
+  for (const item of sorted) {
+    if (main.length < MAX_PIE_SLICES && item.value / total >= MIN_SLICE_SHARE) main.push(item);
+  }
+  const rest = sorted.filter((item) => !main.includes(item));
+  if (rest.length === 0) return main;
+  // Una sola categoría restante se muestra con su nombre real.
+  if (rest.length === 1) return [...main, rest[0]];
+  const restValue = rest.reduce((sum, item) => sum + item.value, 0);
+  return [...main, { name: OTHER_CATEGORIES_LABEL, value: restValue }];
+}
+
+const sliceColor = (item: CategoryDataPoint, index: number) =>
+  item.name === OTHER_CATEGORIES_LABEL
+    ? CHART_COLORS[CHART_COLORS.length - 1]
+    : CHART_COLORS[index % (CHART_COLORS.length - 1)];
 
 /**
  * Gráfico de Distribución por Categoría
- * Donut chart con leyenda de las top 5 categorías + "Otros"
+ * Donut chart con leyenda de las categorías principales + "Otras categorías"
  */
 export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
   data,
@@ -42,17 +65,7 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
 }) => {
   const CustomTooltip = useChartTooltip(formatCurrency);
   const hasData = data.length > 0;
-
-  const chartData = useMemo(() => {
-    const sorted = [...data].sort((a, b) => b.value - a.value);
-    if (sorted.length <= MAX_PIE_SLICES) return sorted;
-    const top = sorted.slice(0, MAX_PIE_SLICES);
-    const rest = sorted.slice(MAX_PIE_SLICES);
-    const otrosValue = rest.reduce((sum, item) => sum + item.value, 0);
-    return otrosValue > 0 ? [...top, { name: 'Otros', value: otrosValue }] : top;
-  }, [data]);
-
-  const total = chartData.reduce((sum, item) => sum + item.value, 0);
+  const chartData = useMemo(() => buildPieSlices(data), [data]);  const total = chartData.reduce((sum, item) => sum + item.value, 0);
   const chartLabel = `Distribución de gastos por categoría. Total ${formatCurrency(total)} en ${chartData.length} grupos.`;
 
   return (
@@ -78,7 +91,7 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
                   {chartData.map((item, index) => (
                     <Cell
                       key={`cell-${item.name}`}
-                      fill={CHART_COLORS[index % CHART_COLORS.length]}
+                      fill={sliceColor(item, index)}
                     />
                   ))}
                 </Pie>
@@ -87,14 +100,14 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
             </ResponsiveContainer>
           </div>
 
-          {/* Leyenda: mismo conjunto (top 5 + "Otros") y mismos colores que las porciones */}
+          {/* Leyenda: mismo conjunto (principales + "Otras categorías") y mismos colores que las porciones */}
           <ul className="mt-4 space-y-2">
             {chartData.map((item, index) => (
               <li key={item.name} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <span
                     className="w-3 h-3 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
+                    style={{ backgroundColor: sliceColor(item, index) }}
                     aria-hidden="true"
                   />
                   <span className="text-muted-foreground">{item.name}</span>

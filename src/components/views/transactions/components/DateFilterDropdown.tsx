@@ -136,17 +136,18 @@ export const DateFilterDropdown: React.FC<DateFilterDropdownProps> = ({
       }}
     >
       <button
+        type="button"
         onClick={() => setShowDatePicker(!showDatePicker)}
         aria-haspopup="dialog"
         aria-expanded={showDatePicker}
-        className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex-shrink-0 ${isActive
-          ? 'bg-[var(--balance-accent)] text-[var(--balance-accent-foreground)]'
-          : 'bg-card text-foreground border border-[var(--border)]'
+        className={`flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive
+          ? 'bg-[var(--balance-accent)] text-[var(--balance-accent-foreground)] border border-[var(--border-accent)]'
+          : 'bg-card text-foreground border border-[var(--border)] hover:border-[var(--border-accent)]'
           }`}
       >
-        <Calendar size={16} />
-        <span className="truncate max-w-[50px] sm:max-w-[80px]">{currentLabel}</span>
-        <ChevronDown size={14} className="flex-shrink-0" />
+        <Calendar size={16} aria-hidden="true" />
+        <span className="truncate max-w-[120px] sm:max-w-[140px]">{currentLabel}</span>
+        <ChevronDown size={14} className="flex-shrink-0" aria-hidden="true" />
       </button>
 
       {showDatePicker && (

@@ -131,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="w-full min-w-0 max-w-full overflow-x-clip flex items-center pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 sm:pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pb-3 bg-card/90 backdrop-blur-md border-b border-border z-[100] shadow-sm shrink-0">
       <div className="w-full min-w-0 px-3 sm:px-4 md:px-6 lg:px-8">
-        <div className="flex min-w-0 justify-between items-center">
+        <div className="flex min-w-0 justify-between items-center gap-2">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3 flex-1">
             <h1
               className="text-lg sm:text-2xl lg:text-3xl font-bold leading-none whitespace-nowrap"
@@ -149,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
             </h1>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
             {user && (
               <div
                 className="hidden sm:flex items-center rounded-lg p-1 text-foreground"
@@ -281,12 +281,13 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             ) : (
               <button
+                type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-foreground text-background rounded-lg text-sm font-medium active:opacity-80 transition-opacity"
+                className="btn-primary min-h-11 gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                 aria-label="Acceder, iniciar sesión"
               >
-                <LogIn size={16} className="sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
-                <span className="hidden sm:inline">Acceder</span>
+                <LogIn size={16} className="sm:w-[18px] sm:h-[18px] shrink-0" aria-hidden="true" />
+                <span>Acceder</span>
               </button>
             )}
           </div>

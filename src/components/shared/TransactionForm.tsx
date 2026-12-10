@@ -58,7 +58,7 @@ function AmountAndTrmFields({
 }) {
   return (
     <>
-      <div className="order-2">
+      <div className="order-2 lg:col-span-3">
         <label htmlFor="tx-form-amount" className="label-base">Monto</label>
         <input
           id="tx-form-amount"
@@ -67,7 +67,7 @@ function AmountAndTrmFields({
           value={formatNumberForInput(newTransaction.amount)}
           onChange={e => setNewTransaction({ ...newTransaction, amount: unformatNumber(e.target.value) })}
           placeholder={selectedCurrency === 'USD' ? '0,00' : '0'}
-          className="input-base"
+          className="input-base font-mono tabular-nums"
         />
         {supportsForeignCurrency && (
           <div className="mt-2 flex gap-1 rounded-lg border border-border bg-muted p-1">
@@ -94,7 +94,7 @@ function AmountAndTrmFields({
       </div>
 
       {supportsForeignCurrency && selectedCurrency === 'USD' && (
-        <div className="order-5">
+        <div className="order-5 md:col-span-2 lg:col-span-12">
           <label htmlFor="tx-form-exchange-rate" className="label-base">TRM (Tasa Representativa del Mercado)</label>
           <div className="flex gap-2">
             <input
@@ -191,25 +191,27 @@ function TransactionFormFooter({
   batchCount: number;
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-4 px-4 sm:px-6 py-4 flex flex-wrap gap-3 border-t border-gray-100 dark:border-gray-700 items-center bg-white dark:bg-gray-800">
-      <button onClick={onSubmit} className="btn-submit">
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-4 px-4 sm:px-6 py-4 flex flex-wrap gap-2.5 sm:gap-3 border-t border-border items-center bg-card">
+      <button type="button" onClick={onSubmit} className="btn-submit flex-1 sm:flex-none">
         {UI_TEXT.actions.add}
       </button>
       {onSubmitAndContinue && (
         <button
+          type="button"
           onClick={onSubmitAndContinue}
           aria-label="Agregar y continuar"
           title="Agregar y seguir ingresando (mantiene cuenta y fecha)"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-solid text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+          className="min-h-11 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border-accent bg-primary/10 px-3.5 py-2.5 text-sm font-medium text-primary-on-surface transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Zap size={18} aria-hidden="true" />
+          <Zap size={16} aria-hidden="true" />
+          <span>Guardar y otra</span>
         </button>
       )}
-      <button onClick={onCancel} className="btn-cancel">
+      <button type="button" onClick={onCancel} className="btn-cancel">
         {UI_TEXT.actions.cancel}
       </button>
       {batchCount > 0 && (
-        <span className="ml-auto text-sm text-purple-600 dark:text-purple-400 font-medium bg-purple-50 dark:bg-purple-900/30 px-3 py-1.5 rounded-full">
+        <span className="ml-auto text-sm text-primary-on-surface font-medium bg-balance-accent px-3 py-1.5 rounded-full tabular-nums">
           {batchCount} agregada{batchCount !== 1 ? 's' : ''}
         </span>
       )}
@@ -243,7 +245,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = memo(({
     >
       <div>
         <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
             <TransactionAccountField
               newTransaction={newTransaction}
               setNewTransaction={setNewTransaction}

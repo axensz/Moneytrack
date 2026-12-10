@@ -145,7 +145,7 @@ export const CreditCardsConsolidatedSummary: React.FC<CreditCardsConsolidatedSum
         )}
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-4 border-t border-border/70 pt-4 grid grid-cols-2 gap-x-6 gap-y-3">
         <SummaryMetric label="Cupo total" value={displayAmount(totalLimit)} tone="primary" />
         <SummaryMetric label="Cupo utilizado" value={displayAmount(totalUsed)} tone={isHighUsage ? 'warning' : 'foreground'} />
         <SummaryMetric label="Disponible total" value={displayAmount(totalAvailable)} tone={totalAvailable > 0 ? 'success' : 'warning'} />
@@ -200,11 +200,11 @@ const toneClasses: Record<SummaryMetricProps['tone'], string> = {
 };
 
 const SummaryMetric: React.FC<SummaryMetricProps> = ({ label, value, tone }) => (
-  <div className="min-w-0 rounded-xl border border-border bg-card p-3 shadow-sm">
-    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+  <div className="min-w-0">
+    <p className="text-xs font-medium text-muted-foreground">
       {label}
     </p>
-    <p className={`mt-1 break-words text-base font-bold font-mono sm:text-lg ${toneClasses[tone]}`}>
+    <p className={`mt-0.5 break-words text-base font-bold font-mono tabular-nums sm:text-lg ${toneClasses[tone]}`}>
       {value}
     </p>
   </div>

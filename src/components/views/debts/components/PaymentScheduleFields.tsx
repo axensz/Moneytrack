@@ -1,13 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { formatNumberForInput, unformatNumber } from '../../../../utils/formatters';
+import { getFutureMonthlyInterest, suggestRecurringPayment, SUGGESTED_MONTHS_MAX, SUGGESTED_MONTHS_MIN } from '../../../../utils/debtPaymentSuggestion';
+import type { Debt } from '../../../../types/finance';
 import { PAYMENT_SCHEDULE_MODES, type PaymentScheduleFormState } from '../utils/paymentScheduleForm';
 
 interface PaymentScheduleFieldsProps {
+  /** Préstamo que se está editando: habilita la cuota sugerida. */
+  debt?: Debt;
+  formatCurrency?: (amount: number) => string;
   value: PaymentScheduleFormState;
   onChange: React.Dispatch<React.SetStateAction<PaymentScheduleFormState>>;
 }
 
-export const PaymentScheduleFields: React.FC<PaymentScheduleFieldsProps> = ({ value, onChange }) => {
+export const PaymentScheduleFields: React.FC<PaymentScheduleFieldsProps> = ({ value, onChange, debt, formatCurrency }) => {
+  const [suggestMonths, setSuggestMonths] = useState(String(debt?.installments && debt.installments > 0 ? debt.installments : 12));
+  const suggested = debt ? suggestRecurringPayment(debt, Number(suggestMonths)) : null;
+  const monthlyInterest = debt ? getFutureMonthlyInterest(debt) : 0;
+  const money = formatCurrency ?? ((amount: number) => String(amount));
   const setField = (updates: Partial<PaymentScheduleFormState>) => {
     onChange(prev => ({ ...prev, ...updates }));
   };
@@ -69,6 +78,39 @@ export const PaymentScheduleFields: React.FC<PaymentScheduleFieldsProps> = ({ va
                 className="input-base text-sm"
               />
             </label>
+          )}
+          {value.isRecurringPayment && debt && (
+            <div className="space-y-2 rounded-xl border border-border bg-background/60 p-3 dark:bg-gray-900/50">
+              <label className="flex items-center justify-between gap-3 text-xs font-medium text-muted-foreground">
+                Pagar en (meses)
+                <input
+                  type="number"
+                  min={SUGGESTED_MONTHS_MIN}
+                  max={SUGGESTED_MONTHS_MAX}
+                  value={suggestMonths}
+                  onChange={event => setSuggestMonths(event.target.value)}
+                  className="input-base w-24 text-sm"
+                  aria-label="Meses para pagar el préstamo"
+                />
+              </label>
+              {suggested !== null ? (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs text-muted-foreground">
+                    Cuota sugerida: <span className="font-mono font-semibold text-foreground">{money(suggested)}</span>
+                    {monthlyInterest > 0 && <> · incluye {money(monthlyInterest)} de interés por mes</>}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setField({ recurringPaymentAmount: String(suggested) })}
+                    className="btn-secondary min-h-9 shrink-0 px-3 text-xs"
+                  >
+                    Usar
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">Elige entre {SUGGESTED_MONTHS_MIN} y {SUGGESTED_MONTHS_MAX} meses.</p>
+              )}
+            </div>
           )}
         </div>
       )}

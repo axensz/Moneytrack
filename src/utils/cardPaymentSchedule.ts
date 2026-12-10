@@ -255,7 +255,7 @@ export function buildCardPaymentSchedule(
   recurringPayments: RecurringPayment[],
   now: Date = new Date(),
 ): MonthGroup[] {
-  const cards = accounts.filter(a => a.type === 'credit' && a.cutoffDay && a.paymentDay && a.id);
+  const cards = accounts.filter(a => a.type === 'credit' && !a.archived && a.cutoffDay && a.paymentDay && a.id);
   const groups = new Map<string, MonthGroup>();
   const currentKey = monthKeyOf(now);
 

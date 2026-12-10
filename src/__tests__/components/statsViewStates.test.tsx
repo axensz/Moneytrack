@@ -12,6 +12,7 @@ const selectorState = vi.hoisted(() => ({
 vi.mock('../../hooks/useFinanceSelectors', () => ({
   useTransactionDomain: () => selectorState,
   useAccountDomain: () => ({ accounts: [] }),
+  useDebtsDomain: () => ({ debts: [] }),
   useFormatCurrency: () => (value: number) => `$${value}`,
 }));
 

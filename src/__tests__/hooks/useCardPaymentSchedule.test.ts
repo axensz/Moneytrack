@@ -192,3 +192,19 @@ describe('buildCardPaymentSchedule', () => {
     expect(g.cards.length).toBe(2);
   });
 });
+
+describe('buildCardPaymentSchedule — tarjetas archivadas', () => {
+  it('no incluye cuotas de tarjetas archivadas en el calendario', () => {
+    const archived: Account = { ...card, id: 'old', name: 'Gold', archived: true };
+    const groups = buildCardPaymentSchedule(
+      [card, archived],
+      [
+        charge({ id: 'a', amount: 300_000, installments: 3, monthlyInstallmentAmount: 100_000 }),
+        charge({ id: 'b', accountId: 'old', amount: 900_000, installments: 3, monthlyInstallmentAmount: 300_000 }),
+      ],
+      [], NOW,
+    );
+    expect(groups.every(g => g.cards.every(c => c.cardId !== 'old'))).toBe(true);
+    expect(groups.every(g => g.total === 100_000)).toBe(true);
+  });
+});

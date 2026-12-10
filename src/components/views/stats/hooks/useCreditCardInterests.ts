@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import type { Transaction, Account } from '../../../../types/finance';
-import { transactionAccountIs } from '../../../../utils/accountTransactions';
+import type { Transaction, Account, Debt } from '../../../../types/finance';
+import { transactionAccountIs, getAccountReferenceIds } from '../../../../utils/accountTransactions';
+import { calculateMonthlyInterestCharge } from '../../../../../functions/src/shared/debtMonthlyInterest';
 
 interface CreditCardInterest {
   id: string;
@@ -37,12 +38,13 @@ interface UseCreditCardInterestsReturn {
  */
 export function useCreditCardInterests(
   accounts: Account[],
-  transactions: Transaction[]
+  transactions: Transaction[],
+  debts: readonly Debt[] = [],
 ): UseCreditCardInterestsReturn {
 
   const creditCardInterests = useMemo(() => {
-    // Filtrar solo tarjetas de crédito (con o sin tasa E.A.)
-    const creditCards = accounts.filter(a => a.type === 'credit');
+    // Solo tarjetas de crédito activas: las archivadas no entran en ningún cálculo vigente.
+    const creditCards = accounts.filter(a => a.type === 'credit' && !a.archived);
 
     const now = new Date();
     const currentMonth = now.getMonth();
@@ -58,8 +60,17 @@ export function useCreditCardInterests(
             t.totalInterestAmount > 0
         );
 
+        // Préstamos con interés mensual sobre la tarjeta: el interés no vive en la
+        // transacción (se agrega cada corte a la deuda), así que se toma de la deuda.
+        const refIds = getAccountReferenceIds(card);
+        const cardDebts = debts.filter(d =>
+          d.interestMode === 'card' && d.interestAccrual === 'monthly' &&
+          d.accountId !== undefined && refIds.includes(d.accountId) &&
+          (d.totalInterestAmount ?? 0) > 0
+        );
+
         // Si no tiene intereses registrados, no incluir
-        if (cardTransactions.length === 0) return null;
+        if (cardTransactions.length === 0 && cardDebts.length === 0) return null;
 
         // Calcular métricas
         const sumInterests = (txs: Transaction[]) =>
@@ -95,6 +106,21 @@ export function useCreditCardInterests(
           yearlyInterest += (installmentsInYear * interestPerInstallment);
         });
 
+        // Intereses de préstamos mensuales: total acumulado; mensual = un cargo (solo
+        // si sigue abierta); anual = lo acumulado este año (aprox. por fecha del préstamo).
+        let debtTotal = 0;
+        cardDebts.forEach(d => {
+          const accrued = d.totalInterestAmount ?? 0;
+          const charge = d.interestRate !== undefined
+            ? calculateMonthlyInterestCharge(d.originalAmount, 'card', d.interestRate)
+            : 0;
+          debtTotal += accrued;
+          if (!d.isSettled) monthlyInterest += charge;
+          const lent = d.lentDate ? new Date(d.lentDate) : null;
+          const sameYear = !lent || lent.getFullYear() === currentYear;
+          yearlyInterest += sameYear ? accrued : Math.min(accrued, charge * (currentMonth + 1));
+        });
+
         // Calcular intereses pendientes (proporcional a cuotas restantes)
         const pendingInterest = cardTransactions.reduce((sum, t) => {
           if (t.installments && t.totalInterestAmount) {
@@ -121,13 +147,13 @@ export function useCreditCardInterests(
           interestRate: card.interestRate || 0,
           monthlyInterest,
           yearlyInterest,
-          totalInterest,
+          totalInterest: totalInterest + debtTotal,
           pendingInterest,
-          transactionCount: cardTransactions.length,
+          transactionCount: cardTransactions.length + cardDebts.length,
         };
       })
       .filter((card): card is CreditCardInterest => card !== null);
-  }, [accounts, transactions]);
+  }, [accounts, transactions, debts]);
 
   // Calcular totales agregados
   const totals = useMemo<InterestTotals>(() => ({

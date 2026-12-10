@@ -21,6 +21,7 @@ vi.mock('../../hooks/useFinanceSelectors', () => ({
     ],
   }),
   useAccountDomain: () => ({ accounts: [{ id: 'account', name: 'Cuenta', type: 'savings', initialBalance: 0, isDefault: true }] }),
+  useDebtsDomain: () => ({ debts: [] }),
   useFormatCurrency: () => (value: number) => `$${value}`,
 }));
 

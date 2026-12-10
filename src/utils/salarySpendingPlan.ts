@@ -16,7 +16,7 @@ import type {
 import { roundMoney } from './formatters';
 import {
   indexPaidRecurringTransactions,
-  isRecurringPaidForCycle,
+  isRecurringPaidForMonth,
   monthKeyOf,
   recurringDueDateForMonth,
   toValidDate,
@@ -86,6 +86,7 @@ export interface MonthlySalaryPlan {
   cycleStatus: SalaryCycleStatus;
   nextPaydayDate: Date;
   daysUntilPayday: number;
+  isPaydayOverdue: boolean;
   incomeEntriesThisMonth: SalaryIncomeEntry[];
   liquidAvailableNow: number;
   creditCardDebtTotal: number;
@@ -185,16 +186,15 @@ function summarizeFixedCommitments(input: {
   paidRecurringIndex: ReadonlyMap<string, readonly Transaction[]>;
   year: number;
   month: number;
-  referenceDate: Date;
 }) {
-  const { recurringPayments, paidRecurringIndex, year, month, referenceDate } = input;
+  const { recurringPayments, paidRecurringIndex, year, month } = input;
   let total = 0;
   let paid = 0;
 
   for (const payment of recurringPayments) {
     if (!recurringDueDateForMonth(payment, year, month)) continue;
     total += payment.amount;
-    if (isRecurringPaidForCycle(payment, paidRecurringIndex, referenceDate)) {
+    if (isRecurringPaidForMonth(payment, paidRecurringIndex, year, month)) {
       paid += payment.amount;
     }
   }
@@ -286,7 +286,7 @@ export function buildMonthlySalaryPlan(input: BuildMonthlySalaryPlanInput): Mont
   const paidRecurringIndex =
     input.paidRecurringIndex ?? indexPaidRecurringTransactions(transactions);
   const fixedSummary = summarizeFixedCommitments({
-    recurringPayments, paidRecurringIndex, year, month, referenceDate,
+    recurringPayments, paidRecurringIndex, year, month,
   });
   const macro = computeMacroAllocation({
     monthlySalaryBase: salaryCycle.monthlySalaryBase,

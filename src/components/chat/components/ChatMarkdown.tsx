@@ -164,8 +164,10 @@ export const TokenBadge: React.FC<{ tokenUsage: TokenUsage }> = ({ tokenUsage })
   return (
     <div className="mt-2 select-none">
       <button
+        type="button"
         onClick={() => setExpanded(!expanded)}
-        className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-primary transition-colors px-2 py-1 rounded-md hover:bg-surface-primary"
+        aria-expanded={expanded}
+        className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-primary-on-surface transition-colors px-2 py-1 rounded-md hover:bg-surface-primary"
         aria-label="Ver uso de tokens"
       >
         <Info size={12} />
@@ -175,14 +177,14 @@ export const TokenBadge: React.FC<{ tokenUsage: TokenUsage }> = ({ tokenUsage })
         <div className="mt-1.5 p-2.5 bg-muted rounded-lg text-[10px] text-foreground space-y-1 border border-border animate-in fade-in duration-200">
           <div className="flex justify-between gap-4 items-center">
             <span className="flex items-center gap-1">
-              <span className="text-primary">↗</span>
+              <span className="text-primary-on-surface">↗</span>
               <span>Entrada</span>
             </span>
             <span className="font-mono font-semibold">{tokenUsage.promptTokens.toLocaleString()}</span>
           </div>
           <div className="flex justify-between gap-4 items-center">
             <span className="flex items-center gap-1">
-              <span className="text-primary">↙</span>
+              <span className="text-primary-on-surface">↙</span>
               <span>Respuesta</span>
             </span>
             <span className="font-mono font-semibold">{tokenUsage.responseTokens.toLocaleString()}</span>
@@ -198,10 +200,10 @@ export const TokenBadge: React.FC<{ tokenUsage: TokenUsage }> = ({ tokenUsage })
           )}
           <div className="flex justify-between gap-4 items-center border-t border-border pt-1 mt-1">
             <span className="font-semibold flex items-center gap-1">
-              <span className="text-primary">Σ</span>
+              <span className="text-primary-on-surface">Σ</span>
               <span>Total</span>
             </span>
-            <span className="font-mono font-bold text-primary">{tokenUsage.totalTokens.toLocaleString()}</span>
+            <span className="font-mono font-bold text-primary-on-surface">{tokenUsage.totalTokens.toLocaleString()}</span>
           </div>
         </div>
       )}

@@ -163,17 +163,17 @@ export function TransactionInstallmentsSection({
           </div>
 
           {installmentPreview?.missingRate ? (
-            <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-              <p className="text-xs text-amber-800 dark:text-amber-200">
+            <div className="mt-3 p-3 bg-warning-muted border border-warning/40 rounded-lg">
+              <p className="text-xs text-warning">
                 <strong>Configura la tasa E.A. de la tarjeta</strong> para estimar los intereses de esta compra a cuotas.
               </p>
             </div>
           ) : installmentPreview ? (
-            <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-              <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">
+            <div className="mt-3 p-3 bg-info-muted border border-info/40 rounded-lg">
+              <p className="text-sm font-semibold text-foreground">
                 {formatCurrency(installmentPreview.monthlyInstallmentAmount)}/mes durante {installmentPreview.installments} meses
               </p>
-              <p className="text-xs text-blue-800 dark:text-blue-200 mt-1">
+              <p className="text-xs text-info mt-1">
                 {installmentPreview.wantsInterest ? (
                   <>Interés total {formatCurrency(installmentPreview.totalInterestAmount)} · Total {formatCurrency(installmentPreview.totalAmount)} · E.A. {selectedAccountRate}%</>
                 ) : (
@@ -228,12 +228,12 @@ export function TransactionRecurringSection({
   return (
     <div
       className={`mt-4 rounded-lg border p-3 transition-colors ${newTransaction.recurringPaymentId
-        ? 'bg-purple-50 dark:bg-purple-900/20 border-purple-300 dark:border-purple-700'
-        : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}
+        ? 'bg-surface-primary border-border-accent'
+        : 'bg-muted/50 border-border'}`}
     >
       <label htmlFor="tx-form-recurring" className="label-base flex items-center gap-2 mb-2">
-        <Repeat size={18} className={newTransaction.recurringPaymentId ? 'text-purple-600' : 'text-gray-400'} />
-        <span className={newTransaction.recurringPaymentId ? 'text-purple-700 dark:text-purple-300' : ''}>
+        <Repeat size={18} className={newTransaction.recurringPaymentId ? 'text-primary-on-surface' : 'text-muted-foreground'} />
+        <span className={newTransaction.recurringPaymentId ? 'text-primary-on-surface' : ''}>
           ¿Es un pago periódico?
         </span>
       </label>
@@ -253,8 +253,8 @@ export function TransactionRecurringSection({
         </optgroup>
       </select>
       {newTransaction.recurringPaymentId && (
-        <div className="mt-2 flex items-center gap-2 text-sm text-purple-600 dark:text-purple-400">
-          <span className="inline-block h-2 w-2 rounded-full bg-purple-500" />
+        <div className="mt-2 flex items-center gap-2 text-sm text-primary-on-surface">
+          <span className="inline-block h-2 w-2 rounded-full bg-primary-solid" />
           Se marcará como pagado para este mes
         </div>
       )}

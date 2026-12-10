@@ -8,15 +8,27 @@
  * - Alertas: calcula % de uso y estado (ok, warning, exceeded)
  */
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { collection, onSnapshot, query, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { collection, onSnapshot, query, setDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebaseDb';
 import { useLocalStorage } from './useLocalStorage';
 import { logger } from '../utils/logger';
 import { generateId, roundMoney } from '../utils/formatters';
+import { normalizeBudgetCategory } from '../utils/budgetPlanning';
 import { checkNetworkConnection, safeFirestoreOperation, stripUndefined } from '../utils/firestoreHelpers';
 import type { Budget, Transaction } from '../types/finance';
 import { SPECIAL_CATEGORIES } from '../config/constants';
+
+export function deterministicBudgetId(category: string): string {
+  const normalized = normalizeBudgetCategory(category);
+  const slug = normalized.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cat';
+  let hash = 2166136261;
+  for (let i = 0; i < normalized.length; i += 1) {
+    hash ^= normalized.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `cat_${slug}_${(hash >>> 0).toString(36)}`;
+}
 
 export interface BudgetStatus {
   budget: Budget;
@@ -69,18 +81,22 @@ export function useBudgets(userId: string | null, transactions: Transaction[], e
   }, [userId, hasExternalBudgets]);
 
   const budgets = externalBudgets ?? (userId ? firestoreBudgets : localBudgets);
+  const budgetsRef = useRef(budgets);
+  budgetsRef.current = budgets;
 
   // CRUD
   const addBudget = useCallback(async (budget: Omit<Budget, 'id' | 'createdAt'>) => {
-    if (budgets.some(existing => existing.category === budget.category)) {
+    const normalizedCategory = normalizeBudgetCategory(budget.category);
+    if (budgetsRef.current.some(existing => normalizeBudgetCategory(existing.category) === normalizedCategory)) {
       throw new Error('Ya existe un presupuesto para esta categoría');
     }
 
     const cleanBudget = stripUndefined(budget);
     if (userId) {
       if (!checkNetworkConnection()) throw new Error('Sin conexión a internet');
+      const budgetDocId = deterministicBudgetId(budget.category);
       await safeFirestoreOperation(
-        () => addDoc(collection(db, `users/${userId}/budgets`), {
+        () => setDoc(doc(db, `users/${userId}/budgets`, budgetDocId), {
           ...cleanBudget,
           createdAt: new Date(),
         }),
@@ -89,9 +105,13 @@ export function useBudgets(userId: string | null, transactions: Transaction[], e
       );
     } else {
       const newBudget: Budget = { ...budget, id: generateId(), createdAt: new Date() };
-      setLocalBudgets(prev => [...prev, newBudget]);
+      setLocalBudgets(prev => (
+        prev.some(existing => normalizeBudgetCategory(existing.category) === normalizedCategory)
+          ? prev
+          : [...prev, newBudget]
+      ));
     }
-  }, [userId, budgets, setLocalBudgets]);
+  }, [userId, setLocalBudgets]);
 
   const updateBudget = useCallback(async (id: string, updates: Partial<Budget>) => {
     if (userId) {

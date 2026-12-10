@@ -26,7 +26,7 @@ sólido-sobre-muted.
 | Warning | `#b45309` / muted `#fffbeb` · solid `#b45309` | `#f59e0b` / `#4a2308` · solid `#b45309` |
 | Info | `#2563eb` / muted `#eff6ff` | `#60a5fa` / `#0d1733` |
 | Balance | accent `#f3e8ff`, value `#7c3aed` | accent `#581c87`, value `#c4b5fd` |
-| Border / accent | `#e5e5e5` / `#ddd6fe` | `#4c1d95` / `#6d28d9` |
+| Border / accent | `#e5e5e5` / `#ddd6fe` | `#334155` / `#6d28d9` |
 
 Rellenos sólidos con texto blanco usan `--primary-solid` (no `--primary`) para
 cumplir AA en dark. `--primary` queda para borde, foco e iconos (umbral 3:1 de

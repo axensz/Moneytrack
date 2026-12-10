@@ -52,8 +52,8 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
                 onClick={() => setView(tab.key)}
                 onKeyDown={event => handleKeyDown(event, index)}
                 className={`flex items-center gap-2 px-4 py-3 text-base font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${view === tab.key
-                  ? 'text-primary border-b-2 border-primary'
-                  : 'text-muted-foreground hover:text-primary'
+                  ? 'text-primary-on-surface border-b-2 border-primary'
+                  : 'text-muted-foreground hover:text-foreground'
                   }`}
               >
                 <tab.icon size={18} aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useFirestoreData } from '../contexts/FirestoreContext';
 import type { Account, Transaction } from '../types/finance';
 import { transactionUsesAccount } from '../utils/accountTransactions';
@@ -62,6 +62,75 @@ function useAccountBalanceSelectors(accounts: Account[], transactions: Transacti
   };
 }
 
+function useAccountCrudHandlers(params: {
+  userId: string | null;
+  accounts: Account[];
+  firestoreAddAccount: ReturnType<typeof useFirestoreData>['addAccount'];
+  firestoreUpdateAccount: ReturnType<typeof useFirestoreData>['updateAccount'];
+  mutateGuestLedger: ReturnType<typeof useGuestLedger>['mutate'];
+}) {
+  const { userId, accounts, firestoreAddAccount, firestoreUpdateAccount, mutateGuestLedger } = params;
+  const accountsRef = useRef(accounts);
+  accountsRef.current = accounts;
+
+  const addAccount = useCallback(
+    (newAcc: Omit<Account, 'id' | 'createdAt'>) => executeAddAccount({
+      userId, accounts: accountsRef.current, newAcc, firestoreAddAccount, mutateGuestLedger,
+    }),
+    [userId, firestoreAddAccount, mutateGuestLedger],
+  );
+
+  const updateAccount = useCallback(
+    (id: string, updates: Partial<Account>, options: AccountUpdateOptions = {}) => executeUpdateAccount({
+      userId, id, updates, options, firestoreUpdateAccount, mutateGuestLedger,
+    }),
+    [userId, firestoreUpdateAccount, mutateGuestLedger],
+  );
+
+  const archiveAccount = useCallback(async (id: string) => {
+    const account = accountsRef.current.find(a => a.id === id);
+    if (!account) throw new Error('La cuenta ya no existe');
+    if (account.isDefault) {
+      throw new Error('No puedes archivar la cuenta por defecto. Marca otra cuenta como principal primero.');
+    }
+    await updateAccount(id, { archived: true, archivedAt: new Date() });
+  }, [updateAccount]);
+
+  const unarchiveAccount = useCallback(async (id: string) => {
+    const account = accountsRef.current.find(a => a.id === id);
+    if (!account) throw new Error('La cuenta ya no existe');
+    await updateAccount(id, { archived: false });
+  }, [updateAccount]);
+
+  const deleteAccount = useCallback(
+    (id: string, options: { preserveTransactions?: boolean; allowDefaultDelete?: boolean } = {}) =>
+      executeDeleteAccount({ userId, accounts: accountsRef.current, id, options, mutateGuestLedger }),
+    [userId, mutateGuestLedger],
+  );
+
+  const mergeCreditCards = useCallback(
+    (mergeParams: MergeCreditCardsParams) => executeMergeCreditCards({
+      userId, accounts: accountsRef.current, mergeParams, mutateGuestLedger,
+    }),
+    [userId, mutateGuestLedger],
+  );
+
+  const setDefaultAccount = useCallback(
+    (id: string) => executeSetDefaultAccount({ userId, id, mutateGuestLedger }),
+    [userId, mutateGuestLedger],
+  );
+
+  return {
+    addAccount,
+    updateAccount,
+    deleteAccount,
+    archiveAccount,
+    unarchiveAccount,
+    mergeCreditCards,
+    setDefaultAccount,
+  };
+}
+
 export function useAccounts(
   userId: string | null,
   transactions: Transaction[],
@@ -81,58 +150,16 @@ export function useAccounts(
   const accounts = userId ? firestoreAccounts : localAccounts;
   const loading = userId ? firestoreLoading : false;
   const selectors = useAccountBalanceSelectors(accounts, transactions);
-
-  const addAccount = (newAcc: Omit<Account, 'id' | 'createdAt'>) => executeAddAccount({
-    userId, accounts, newAcc, firestoreAddAccount, mutateGuestLedger,
+  const handlers = useAccountCrudHandlers({
+    userId, accounts, firestoreAddAccount, firestoreUpdateAccount, mutateGuestLedger,
   });
-
-  const updateAccount = (
-    id: string,
-    updates: Partial<Account>,
-    options: AccountUpdateOptions = {},
-  ) => executeUpdateAccount({
-    userId, id, updates, options, firestoreUpdateAccount, mutateGuestLedger,
-  });
-
-  const archiveAccount = async (id: string) => {
-    const account = accounts.find(a => a.id === id);
-    if (!account) throw new Error('La cuenta ya no existe');
-    if (account.isDefault) {
-      throw new Error('No puedes archivar la cuenta por defecto. Marca otra cuenta como principal primero.');
-    }
-    await updateAccount(id, { archived: true, archivedAt: new Date() });
-  };
-
-  const unarchiveAccount = async (id: string) => {
-    const account = accounts.find(a => a.id === id);
-    if (!account) throw new Error('La cuenta ya no existe');
-    await updateAccount(id, { archived: false });
-  };
-
-  const deleteAccount = (
-    id: string,
-    options: { preserveTransactions?: boolean; allowDefaultDelete?: boolean } = {},
-  ) => executeDeleteAccount({ userId, accounts, id, options, mutateGuestLedger });
-
-  const mergeCreditCards = (mergeParams: MergeCreditCardsParams) => executeMergeCreditCards({
-    userId, accounts, mergeParams, mutateGuestLedger,
-  });
-
-  const setDefaultAccount = (id: string) => executeSetDefaultAccount({
-    userId, id, mutateGuestLedger,
-  });
+  const defaultAccount = useMemo(() => accounts.find(a => a.isDefault), [accounts]);
 
   return {
     accounts,
     loading,
-    addAccount,
-    updateAccount,
-    deleteAccount,
-    archiveAccount,
-    unarchiveAccount,
-    mergeCreditCards,
-    setDefaultAccount,
+    ...handlers,
     ...selectors,
-    defaultAccount: accounts.find(a => a.isDefault),
+    defaultAccount,
   };
 }

@@ -42,10 +42,10 @@ export const UpcomingPaymentsAlert: React.FC<PaymentsAlertProps> = ({
   const styles = TONE_STYLES[tone];
 
   return (
-    <div className={`border rounded-xl p-4 ${styles.container}`}>
-      <div className="flex items-center gap-2 mb-3">
-        <AlertTriangle size={20} className={styles.icon} />
-        <h3 className={`font-semibold ${styles.title}`}>
+    <div className={`border rounded-xl p-3.5 sm:p-4 ${styles.container}`}>
+      <div className="flex items-center gap-2 mb-2.5 sm:mb-3">
+        <AlertTriangle size={18} className={`${styles.icon} shrink-0`} aria-hidden="true" />
+        <h3 className={`text-sm sm:text-base font-semibold ${styles.title}`}>
           {title} ({payments.length})
         </h3>
       </div>
@@ -53,10 +53,10 @@ export const UpcomingPaymentsAlert: React.FC<PaymentsAlertProps> = ({
         {payments.map((payment) => (
           <div
             key={payment.id}
-            className="flex items-center justify-between gap-3 bg-white dark:bg-gray-800 rounded-lg p-3"
+            className="flex items-center justify-between gap-3 bg-card rounded-lg p-3"
           >
             <div className="min-w-0">
-              <span className="break-words font-medium text-gray-900 dark:text-gray-100">
+              <span className="break-words font-medium text-foreground">
                 {payment.name}
               </span>
               <span className="text-sm text-muted-foreground">
@@ -64,7 +64,7 @@ export const UpcomingPaymentsAlert: React.FC<PaymentsAlertProps> = ({
                 {getLabel(payment)}
               </span>
             </div>
-            <span className="shrink-0 font-semibold text-gray-900 dark:text-gray-100">
+            <span className="shrink-0 font-semibold font-mono tabular-nums text-foreground">
               {formatCurrency(payment.amount)}
             </span>
           </div>

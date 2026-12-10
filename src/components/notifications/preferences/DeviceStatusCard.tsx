@@ -205,9 +205,12 @@ function CheckFailedBody({
 
 function DeviceResultMessage({ result }: { result: DeviceActionResult }) {
   if (result.kind === 'success') {
+    const text = result.action && result.action !== 'test'
+      ? result.message
+      : 'Aceptada por el servicio push. La entrega final depende del sistema operativo.';
     return (
       <p className="text-sm text-success">
-        Aceptada por el servicio push. La entrega final depende del sistema operativo.
+        {text}
       </p>
     );
   }

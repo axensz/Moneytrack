@@ -154,7 +154,7 @@ export function RepairPlanPreviewSection({
           type="button"
           onClick={onApply}
           disabled={!canApply}
-          className="control-target-44 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="control-target-44 rounded-lg bg-primary-solid px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {executing ? 'Aplicando…' : 'Aplicar plan confirmado'}
         </button>

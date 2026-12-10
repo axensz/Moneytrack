@@ -228,14 +228,14 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
         onClick={onToggle}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex-shrink-0 ${isActive
-          ? 'bg-[var(--balance-accent)] text-[var(--balance-accent-foreground)]'
-          : 'bg-card text-foreground border border-[var(--border)]'
+        className={`flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive
+          ? 'bg-[var(--balance-accent)] text-[var(--balance-accent-foreground)] border border-[var(--border-accent)]'
+          : 'bg-card text-foreground border border-[var(--border)] hover:border-[var(--border-accent)]'
           }`}
         title={isActive ? selectedLabel : undefined}
       >
         {icon}
-        <span className="truncate max-w-[60px] sm:max-w-[90px]">
+        <span className="truncate max-w-[110px] sm:max-w-[140px]">
           {isActive ? selectedLabel : label}
         </span>
         <ChevronDown size={14} className="flex-shrink-0" />

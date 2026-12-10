@@ -17,7 +17,7 @@ import type {
 } from '../../../types/finance';
 import { logger } from '../../../utils/logger';
 import {
-  AI_CHAT_STORAGE_KEY,
+  getAiChatStorageKey,
   getChatErrorMessage,
   loadSavedChatMessages,
   MAX_HISTORY_MESSAGES,
@@ -31,6 +31,7 @@ import {
 } from '../chatTypes';
 
 export interface UseAIChatSessionParams {
+  userId?: string | null;
   balanceTransactions: Transaction[];
   balancesReady: boolean;
   accounts: Account[];
@@ -54,6 +55,7 @@ interface ChatFinancialSnapshot {
 interface ExecuteStreamRequestParams {
   request: PendingChatRequest;
   financialData: ChatFinancialSnapshot;
+  isCurrentSession: () => boolean;
   clearReasoningTimer: () => void;
   startReasoningTimer: () => void;
   setMessages: React.Dispatch<React.SetStateAction<UIChatMessage[]>>;
@@ -89,6 +91,7 @@ function buildDynamicSuggestions(
 async function executeStreamRequest({
   request,
   financialData,
+  isCurrentSession,
   clearReasoningTimer,
   startReasoningTimer,
   setMessages,
@@ -116,7 +119,7 @@ async function executeStreamRequest({
       request.history,
       financialData,
       (fullText) => {
-        if (!fullText) return;
+        if (!fullText || !isCurrentSession()) return;
         if (!sawDelta) {
           sawDelta = true;
           clearReasoningTimer();
@@ -126,6 +129,7 @@ async function executeStreamRequest({
       },
     );
 
+    if (!isCurrentSession()) return;
     clearReasoningTimer();
     const { text, action: textAction } = parseActionFromResponse(rawText);
     const action = toolAction ?? textAction;
@@ -133,14 +137,17 @@ async function executeStreamRequest({
       m.id === streamingId ? { ...m, content: text, action, tokenUsage, proposedAt } : m
     )));
   } catch (err) {
+    if (!isCurrentSession()) return;
     logger.error('[AIChatBot] Error sending message', err);
     clearReasoningTimer();
     setMessages(prev => prev.filter(m => m.id !== streamingId));
     setError(getChatErrorMessage(err));
     setFailedRequest(request);
   } finally {
-    setStreamingHasContent(false);
-    setIsLoading(false);
+    if (isCurrentSession()) {
+      setStreamingHasContent(false);
+      setIsLoading(false);
+    }
   }
 }
 
@@ -155,10 +162,10 @@ const buildChatRequest = (
     .map((message) => ({ role: message.role, content: message.content })),
 });
 
-const clearStoredChatHistory = (): void => {
+const clearStoredChatHistory = (userId?: string | null): void => {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.removeItem(AI_CHAT_STORAGE_KEY);
+    window.localStorage.removeItem(getAiChatStorageKey(userId));
   } catch {
     // Ignore storage errors
   }
@@ -186,23 +193,56 @@ function useReasoningTimer(setWaitPhase: (phase: 'thinking' | 'reasoning') => vo
   return { clearReasoningTimer, startReasoningTimer };
 }
 
+function useUserSessionSync(params: {
+  userId: string | null;
+  messages: UIChatMessage[];
+  isLoading: boolean;
+  onUserChange: (nextMessages: UIChatMessage[]) => void;
+}) {
+  const { userId, messages, isLoading, onUserChange } = params;
+  const prevUserIdRef = useRef<string | null>(userId);
+
+  useEffect(() => {
+    if (prevUserIdRef.current === userId) return;
+    prevUserIdRef.current = userId;
+    onUserChange(loadSavedChatMessages(userId));
+  }, [userId, onUserChange]);
+
+  useEffect(() => {
+    if (!isLoading && prevUserIdRef.current === userId) {
+      persistChatMessages(messages, userId);
+    }
+  }, [messages, isLoading, userId]);
+}
+
 export function useAIChatSession(params: UseAIChatSessionParams) {
   const {
+    userId = null,
     balanceTransactions, balancesReady, accounts, categories,
     budgets, recurringPayments, debts, savingsGoals,
   } = params;
-  const [messages, setMessages] = useState<UIChatMessage[]>(loadSavedChatMessages);
+  const [messages, setMessages] = useState<UIChatMessage[]>(() => loadSavedChatMessages(userId));
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [waitPhase, setWaitPhase] = useState<'thinking' | 'reasoning'>('thinking');
   const [streamingHasContent, setStreamingHasContent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failedRequest, setFailedRequest] = useState<PendingChatRequest | null>(null);
+  const sessionEpochRef = useRef(0);
   const { clearReasoningTimer, startReasoningTimer } = useReasoningTimer(setWaitPhase);
 
-  useEffect(() => {
-    if (!isLoading) persistChatMessages(messages);
-  }, [messages, isLoading]);
+  const resetSessionState = useCallback((nextMessages: UIChatMessage[]) => {
+    sessionEpochRef.current += 1;
+    clearReasoningTimer();
+    setMessages(nextMessages);
+    setInput('');
+    setIsLoading(false);
+    setStreamingHasContent(false);
+    setError(null);
+    setFailedRequest(null);
+  }, [clearReasoningTimer]);
+
+  useUserSessionSync({ userId, messages, isLoading, onUserChange: resetSessionState });
 
   const financialData = useMemo(
     () => ({
@@ -218,8 +258,10 @@ export function useAIChatSession(params: UseAIChatSessionParams) {
   );
 
   const performRequest = useCallback(async (request: PendingChatRequest) => {
+    const requestEpoch = sessionEpochRef.current;
+    const isCurrentSession = () => sessionEpochRef.current === requestEpoch;
     await executeStreamRequest({
-      request, financialData, clearReasoningTimer, startReasoningTimer,
+      request, financialData, isCurrentSession, clearReasoningTimer, startReasoningTimer,
       setMessages, setIsLoading, setWaitPhase, setStreamingHasContent,
       setError, setFailedRequest,
     });
@@ -243,11 +285,9 @@ export function useAIChatSession(params: UseAIChatSessionParams) {
   }, [failedRequest, isLoading, performRequest]);
 
   const handleClearChat = useCallback(() => {
-    clearStoredChatHistory();
-    setMessages([WELCOME_MESSAGE]);
-    setError(null);
-    setFailedRequest(null);
-  }, []);
+    clearStoredChatHistory(userId);
+    resetSessionState([WELCOME_MESSAGE]);
+  }, [userId, resetSessionState]);
 
   const handleUpdateAction = useCallback((msgIndex: number, updatedAction: ChatAction) => {
     setMessages(prev => prev.map((m, idx) => (idx === msgIndex ? { ...m, action: updatedAction } : m)));

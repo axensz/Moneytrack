@@ -124,9 +124,15 @@ async function consumeGeminiStream(
   return { fullText, firstCall, lastUsage };
 }
 
+function isStreamFallbackEligibleError(error: unknown): boolean {
+  if (error instanceof DOMException && error.name === 'AbortError') return false;
+  const message = error instanceof Error ? error.message : String(error);
+  return !/\b(401|403|429)\b|API_KEY_INVALID|PERMISSION_DENIED|RATE_LIMIT|quota|configurada|api key/i.test(message);
+}
+
 /**
  * Variante en streaming de sendChatMessage usando models.generateContentStream
- * con fallback automático a sendChatMessage.
+ * con fallback acotado a sendChatMessage cuando falla antes de emitir deltas.
  */
 export async function sendChatMessageStream(
   message: string,
@@ -134,11 +140,17 @@ export async function sendChatMessageStream(
   financialData: ChatFinancialData,
   onTextDelta: (fullText: string) => void,
 ): Promise<{ text: string; action?: ChatAction; tokenUsage?: TokenUsage }> {
+  let hasEmittedDelta = false;
+  const trackedDelta = (fullText: string) => {
+    if (fullText) hasEmittedDelta = true;
+    onTextDelta(fullText);
+  };
+
   try {
     const client = await getGeminiClient();
     const request = buildChatRequest(message, history, financialData);
     const stream = await client.models.generateContentStream(request);
-    const { fullText, firstCall, lastUsage } = await consumeGeminiStream(stream, onTextDelta);
+    const { fullText, firstCall, lastUsage } = await consumeGeminiStream(stream, trackedDelta);
 
     const action = firstCall ? parseActionFromFunctionCall(firstCall) : undefined;
     const trimmed = fullText.trim();
@@ -153,6 +165,9 @@ export async function sendChatMessageStream(
 
     return { text: text || 'No pude generar una respuesta. Intenta de nuevo.', action, tokenUsage };
   } catch (error) {
+    if (hasEmittedDelta || !isStreamFallbackEligibleError(error)) {
+      throw error;
+    }
     logger.warn('[gemini] streaming falló, usando generateContent (fallback)', {
       error: error instanceof Error ? error.message : String(error),
     });

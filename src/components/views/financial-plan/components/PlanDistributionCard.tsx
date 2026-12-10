@@ -38,42 +38,42 @@ const DistributionBarRow: React.FC<{
     <div>
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
-          <item.Icon size={16} className="text-gray-400" />
-          <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{item.label}</span>
+          <item.Icon size={16} className="text-muted-foreground" aria-hidden="true" />
+          <span className="text-sm font-semibold text-foreground">{item.label}</span>
         </div>
-        <div className="flex items-baseline gap-1">
-          <span className={`text-lg font-black ${warn ? 'text-destructive' : 'text-gray-900 dark:text-gray-100'}`}>
+        <div className="flex items-baseline gap-1 font-mono tabular-nums">
+          <span className={`text-lg font-black ${warn ? 'text-destructive' : 'text-foreground'}`}>
             {item.pct}%
           </span>
-          <span className="text-xs text-muted-foreground">/ {item.target}%</span>
+          <span className="text-xs font-sans text-muted-foreground">/ {item.target}%</span>
         </div>
       </div>
-      <div className="flex items-center justify-between text-[11px] mb-2 px-0.5">
-        <span className="text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-between text-[11px] mb-2 px-0.5 tabular-nums">
+        <span className="text-muted-foreground">
           Usas{' '}
-          <span className={`font-bold ${warn ? 'text-destructive' : 'text-gray-700 dark:text-gray-300'}`}>
+          <span className={`font-bold font-mono ${warn ? 'text-destructive' : 'text-foreground'}`}>
             {displayAmount(item.amount)}
           </span>
         </span>
         <span className="text-muted-foreground">
           ideal{' '}
-          <span className="font-bold text-gray-600 dark:text-gray-300">
+          <span className="font-bold font-mono text-foreground">
             {displayAmount(item.targetAmount)}
           </span>
         </span>
       </div>
-      <div className={`mb-2 text-[11px] font-semibold ${warn ? 'text-destructive' : 'text-success'}`}>
+      <div className={`mb-2 text-[11px] font-semibold tabular-nums ${warn ? 'text-destructive' : 'text-success'}`}>
         {formatGapText(item, displayAmount)}
       </div>
       <div className="relative">
-        <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full ${warn ? 'bg-destructive' : 'bg-primary'} transition-[width] duration-700`}
             style={{ width: `${linearWidth}%` }}
           />
         </div>
         <div className="absolute -top-0.5 bottom-0 flex flex-col items-center" style={{ left: `${item.target}%` }}>
-          <div className="w-0.5 h-4 bg-gray-500 dark:bg-gray-400 rounded-full" />
+          <div className="w-0.5 h-4 bg-muted-foreground/60 rounded-full" />
         </div>
       </div>
       <div className="mt-1 text-[10px] text-muted-foreground text-right pr-0.5" style={{ marginRight: `${100 - item.target}%` }}>
@@ -134,16 +134,16 @@ export const PlanDistributionCard: React.FC<PlanDistributionCardProps> = ({
 
   return (
     <div className="card">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Distribución mensual</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 className="text-sm font-bold text-foreground">Distribución mensual</h3>
         <div className="flex items-center gap-2 text-right">
-          <span className="text-[10px] text-muted-foreground font-medium">
+          <span className="text-[11px] text-muted-foreground font-medium tabular-nums">
             de {displayAmount(declaredIncome)} · {plan.analysisLabel}
           </span>
           <button
             type="button"
             onClick={onOpenIncomeEditor}
-            className="text-[11px] font-semibold text-primary hover:underline"
+            className="min-h-11 inline-flex items-center rounded-lg px-2.5 text-xs font-semibold text-primary-on-surface transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Editar sueldo
           </button>
@@ -155,7 +155,7 @@ export const PlanDistributionCard: React.FC<PlanDistributionCardProps> = ({
       {!showIncomeEditor && plan.incomeInsight && (
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-primary/20 bg-primary/5 p-3">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
+            <p className="text-xs font-bold text-foreground tabular-nums">
               Ingreso real detectado: {displayAmount(plan.incomeInsight.detectedMonthlyIncome)}/mes
             </p>
             <p className="text-[11px] text-muted-foreground mt-0.5">

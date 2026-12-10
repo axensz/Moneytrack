@@ -67,6 +67,7 @@ export function AppModalsHost({
     <>
       <Toaster
         position={TOAST_CONFIG.position}
+        containerClassName="moneytrack-toast-host"
         containerStyle={TOAST_CONFIG.containerStyle}
         toastOptions={{
           duration: TOAST_CONFIG.duration,

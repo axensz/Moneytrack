@@ -104,9 +104,9 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
 
   return (
     <div className="card">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-          <Search size={20} className="text-purple-600 dark:text-purple-400" />
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <Search size={20} className="text-primary-on-surface" aria-hidden="true" />
           Consulta por Periodo
         </h3>
         <button
@@ -114,7 +114,7 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
           onClick={() => setIsExpanded(!isExpanded)}
           aria-expanded={isExpanded}
           aria-controls="period-summary-body"
-          className="flex items-center gap-1 text-sm text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 font-medium rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 px-1"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-primary-on-surface hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {isExpanded ? 'Ocultar' : 'Mostrar'}
           <ChevronDown
@@ -130,11 +130,12 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
           {/* Query filters */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
             <div>
-              <label className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 block">
-                <Calendar size={12} className="inline mr-1" />
+              <label htmlFor="period-start-date" className="text-xs font-medium text-muted-foreground mb-1 block">
+                <Calendar size={12} className="inline mr-1" aria-hidden="true" />
                 Desde
               </label>
               <input
+                id="period-start-date"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
@@ -142,11 +143,12 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 block">
-                <Calendar size={12} className="inline mr-1" />
+              <label htmlFor="period-end-date" className="text-xs font-medium text-muted-foreground mb-1 block">
+                <Calendar size={12} className="inline mr-1" aria-hidden="true" />
                 Hasta
               </label>
               <input
+                id="period-end-date"
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
@@ -154,11 +156,12 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 block">
-                <ArrowRightLeft size={12} className="inline mr-1" />
+              <label htmlFor="period-type" className="text-xs font-medium text-muted-foreground mb-1 block">
+                <ArrowRightLeft size={12} className="inline mr-1" aria-hidden="true" />
                 Tipo
               </label>
               <select
+                id="period-type"
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value as SummaryType)}
                 className="input-base text-sm"
@@ -169,11 +172,12 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 block">
-                <Tag size={12} className="inline mr-1" />
+              <label htmlFor="period-category" className="text-xs font-medium text-muted-foreground mb-1 block">
+                <Tag size={12} className="inline mr-1" aria-hidden="true" />
                 Categoría
               </label>
               <select
+                id="period-category"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="input-base text-sm"
@@ -185,11 +189,12 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 block">
-                <Wallet size={12} className="inline mr-1" />
+              <label htmlFor="period-account" className="text-xs font-medium text-muted-foreground mb-1 block">
+                <Wallet size={12} className="inline mr-1" aria-hidden="true" />
                 Cuenta
               </label>
               <select
+                id="period-account"
                 value={selectedAccount}
                 onChange={(e) => setSelectedAccount(e.target.value)}
                 className="input-base text-sm"
@@ -206,34 +211,26 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
           {hasQuery ? (
             <>
               {/* Summary cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 text-center">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Transacciones</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{summary.count}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                <div className="p-3 rounded-xl bg-muted/50 flex flex-col justify-between">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Transacciones</p>
+                  <p className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground">{summary.count}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-center">
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 mb-1 flex items-center justify-center gap-1">
-                    <TrendingUp size={12} /> Ingresos
+                <div className="p-3 rounded-xl bg-success-muted flex flex-col justify-between">
+                  <p className="text-xs font-medium text-success mb-1 flex items-center gap-1">
+                    <TrendingUp size={12} aria-hidden="true" /> Ingresos
                   </p>
-                  <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{displayAmount(summary.income)}</p>
+                  <p className="text-base sm:text-lg font-bold font-mono tabular-nums text-success break-words">{displayAmount(summary.income)}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-center">
-                  <p className="text-xs text-rose-600 dark:text-rose-400 mb-1 flex items-center justify-center gap-1">
-                    <TrendingDown size={12} /> Gastos
+                <div className="p-3 rounded-xl bg-destructive-muted flex flex-col justify-between">
+                  <p className="text-xs font-medium text-destructive mb-1 flex items-center gap-1">
+                    <TrendingDown size={12} aria-hidden="true" /> Gastos
                   </p>
-                  <p className="text-lg font-bold text-rose-700 dark:text-rose-300">{displayAmount(summary.expenses)}</p>
+                  <p className="text-base sm:text-lg font-bold font-mono tabular-nums text-destructive break-words">{displayAmount(summary.expenses)}</p>
                 </div>
-                <div
-                  className="p-3 rounded-xl text-center"
-                  style={{
-                    backgroundColor: summary.net >= 0 ? 'var(--success-muted)' : 'var(--destructive-muted)',
-                  }}
-                >
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Neto</p>
-                  <p
-                    className="text-lg font-bold"
-                    style={{ color: summary.net >= 0 ? 'var(--success)' : 'var(--destructive)' }}
-                  >
+                <div className={`p-3 rounded-xl flex flex-col justify-between ${summary.net >= 0 ? 'bg-success-muted' : 'bg-destructive-muted'}`}>
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Neto</p>
+                  <p className={`text-base sm:text-lg font-bold font-mono tabular-nums break-words ${summary.net >= 0 ? 'text-success' : 'text-destructive'}`}>
                     {summary.net >= 0 ? '+' : ''}{displayAmount(summary.net)}
                   </p>
                 </div>
@@ -242,7 +239,7 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               {/* Category breakdown */}
               {summary.categoryBreakdown.length > 0 && (
                 <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  <h4 className="text-sm font-semibold text-foreground mb-2">
                     Desglose por categoría
                   </h4>
                   <div className="space-y-1.5 max-h-[200px] overflow-y-auto scrollbar-thin pr-1">
@@ -251,16 +248,16 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
                       const pct = (cat.amount / maxAmount) * 100;
                       return (
                         <div key={cat.name} className="flex items-center gap-3">
-                          <span className="text-xs text-gray-600 dark:text-gray-400 w-28 truncate flex-shrink-0">
+                          <span className="text-xs text-muted-foreground w-28 truncate flex-shrink-0">
                             {cat.name}
                           </span>
-                          <div className="flex-1 h-5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                          <div className="flex-1 h-5 bg-muted rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-purple-500/70 dark:bg-purple-400/50 rounded-full transition-[width]"
+                              className="h-full bg-primary/70 rounded-full transition-[width]"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <span className="text-xs font-medium text-gray-700 dark:text-gray-300 w-28 text-right flex-shrink-0">
+                          <span className="text-xs font-medium font-mono tabular-nums text-foreground w-28 text-right flex-shrink-0">
                             {displayAmount(cat.amount)}
                           </span>
                         </div>
@@ -271,7 +268,7 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               )}
             </>
           ) : (
-            <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-6">
+            <p className="text-sm text-muted-foreground text-center py-6">
               Selecciona un rango de fechas para consultar
             </p>
           )}

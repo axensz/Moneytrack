@@ -145,17 +145,18 @@ export const createGuestLedgerFallbackLock = (
   let request: GuestLedgerFallbackRequest = {
     ownerId, choosing: true, ticket: 0, expiresAt: Date.now() + leaseMs,
   };
-  writeRequest(request);
-  const existing = fallbackLockRequests(storage, Date.now());
-  request = {
-    ...request,
-    choosing: false,
-    ticket: Math.max(0, ...existing.map(candidate => candidate.ticket)) + 1,
-    expiresAt: Date.now() + leaseMs,
-  };
-  writeRequest(request);
 
   try {
+    writeRequest(request);
+    const existing = fallbackLockRequests(storage, Date.now());
+    request = {
+      ...request,
+      choosing: false,
+      ticket: Math.max(0, ...existing.map(candidate => candidate.ticket)) + 1,
+      expiresAt: Date.now() + leaseMs,
+    };
+    writeRequest(request);
+
     if (!canEnterBakeryTurn(storage, ownerId)) {
       await waitForBakeryTurn({ storage, ownerId, startedAt, acquireTimeoutMs, pollDelayMs });
     }

@@ -251,6 +251,7 @@ const FinanceTrackerContent = ({
           <Suspense fallback={null}>
             <AIChatBot
               isOpen={isAssistantOpen}
+              userId={userId}
               onClose={() => setIsAssistantOpen(false)}
               returnFocusRef={assistantTriggerRef}
             />

@@ -51,7 +51,7 @@ function AutoBudgetSyncFooter({
 }) {
   const pendingSyncCount = syncDiff.toCreate.length + syncDiff.toUpdate.length;
   return (
-    <div className="rounded-xl border border-border bg-muted/50 p-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="border-t border-border pt-3.5 mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
@@ -65,7 +65,7 @@ function AutoBudgetSyncFooter({
           <span
             aria-hidden="true"
             className={`relative inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent transition-colors ${
-              autoSyncBudgets ? 'bg-primary-solid' : 'bg-border'
+              autoSyncBudgets ? 'bg-primary-solid' : 'bg-foreground/20'
             }`}
           >
             <span
@@ -139,12 +139,25 @@ export function SalarySpendingPlanCard({
 
       <SalaryCycleBanner salaryPlan={salaryPlan} displayAmount={displayAmount} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
-        <div className="rounded-xl border border-border bg-card p-3">
+      {salaryPlan.isTightMonth && (
+        <div
+          role="status"
+          className="mb-4 rounded-xl border border-warning/40 bg-warning-muted px-3.5 py-2.5 text-xs text-warning"
+        >
+          <p className="font-semibold">Mes ajustado: sin margen variable disponible</p>
+          <p className="mt-0.5 text-foreground/85">
+            Tus compromisos fijos ({displayAmount(salaryPlan.fixedCommitmentsTotal)}) cubren o superan
+            tu base salarial de este mes ({displayAmount(salaryPlan.monthlySalaryBase)}).
+          </p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border/70 rounded-xl bg-muted/40 mb-4">
+        <div className="p-3 sm:p-3.5">
           <p className="text-[11px] font-medium text-muted-foreground">{pace.title}</p>
-          <p className="mt-1 text-lg font-black text-primary-on-surface tabular-nums">
+          <p className="mt-1 text-lg font-black font-mono text-primary-on-surface tabular-nums">
             {displayAmount(paceAmount)}
-            <span className="text-xs font-semibold text-muted-foreground">{pace.suffix}</span>
+            <span className="text-xs font-sans font-semibold text-muted-foreground">{pace.suffix}</span>
           </p>
           <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
             ~{displayAmount(salaryPlan.safeDailySpend)}/día · quedan{' '}
@@ -153,16 +166,16 @@ export function SalarySpendingPlanCard({
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className="p-3 sm:p-3.5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-medium text-muted-foreground">Cupo variable restante</p>
             <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">
               {salaryPlan.variableUsedPct}% usado
             </span>
           </div>
-          <p className="mt-1 text-lg font-black text-foreground tabular-nums">
+          <p className="mt-1 text-lg font-black font-mono text-foreground tabular-nums">
             {displayAmount(salaryPlan.variableRemainingThisMonth)}
-            <span className="text-xs font-normal text-muted-foreground">
+            <span className="text-xs font-sans font-normal text-muted-foreground">
               {' '}
               de {displayAmount(salaryPlan.variableSpendingCap)}
             </span>

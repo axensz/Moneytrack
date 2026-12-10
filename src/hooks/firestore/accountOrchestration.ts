@@ -11,6 +11,7 @@ export {
   createAccountOperationRelease,
   releaseAccountOperationLock,
   renewAccountOperationLock,
+  runWithAccountOperationLock,
   type AccountOperationKind,
 } from './accounts/accountOperationLocks';
 export { deleteAccountCascade } from './accounts/deleteAccountCascade';

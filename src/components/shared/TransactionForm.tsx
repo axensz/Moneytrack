@@ -58,7 +58,7 @@ function AmountAndTrmFields({
 }) {
   return (
     <>
-      <div className="order-2">
+      <div className="order-2 lg:col-span-3">
         <label htmlFor="tx-form-amount" className="label-base">Monto</label>
         <input
           id="tx-form-amount"
@@ -67,17 +67,17 @@ function AmountAndTrmFields({
           value={formatNumberForInput(newTransaction.amount)}
           onChange={e => setNewTransaction({ ...newTransaction, amount: unformatNumber(e.target.value) })}
           placeholder={selectedCurrency === 'USD' ? '0,00' : '0'}
-          className="input-base"
+          className="input-base font-mono tabular-nums"
         />
         {supportsForeignCurrency && (
-          <div className="mt-2 flex gap-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-1">
+          <div className="mt-2 flex gap-1 rounded-lg border border-border bg-muted p-1">
             {(['COP', 'USD'] as const).map(currency => (
               <button
                 key={currency}
                 type="button"
                 onClick={() => onCurrencyChange(currency)}
                 className={`flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${selectedCurrency === currency
-                  ? 'bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm'
+                  ? 'bg-card text-primary-on-surface shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'}`}
                 aria-pressed={selectedCurrency === currency}
               >
@@ -94,7 +94,7 @@ function AmountAndTrmFields({
       </div>
 
       {supportsForeignCurrency && selectedCurrency === 'USD' && (
-        <div className="order-5">
+        <div className="order-5 md:col-span-2 lg:col-span-12">
           <label htmlFor="tx-form-exchange-rate" className="label-base">TRM (Tasa Representativa del Mercado)</label>
           <div className="flex gap-2">
             <input
@@ -111,7 +111,7 @@ function AmountAndTrmFields({
               onClick={onUseOfficialTrm}
               disabled={isFetchingTrm}
               aria-busy={isFetchingTrm}
-              className="shrink-0 min-w-[96px] px-3 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+              className="shrink-0 min-w-[96px] px-3 py-2 rounded-lg text-xs font-semibold bg-primary-solid text-primary-foreground hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity whitespace-nowrap"
             >
               {isFetchingTrm ? '...' : 'Usar oficial'}
             </button>
@@ -138,11 +138,11 @@ function DuplicateWarningBanner({
   onCancel: () => void;
 }) {
   return (
-    <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700 rounded-xl">
+    <div className="mt-4 p-4 bg-warning-muted border border-warning/40 rounded-xl">
       <div className="flex items-start gap-3">
-        <AlertTriangle size={20} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+        <AlertTriangle size={20} className="text-warning flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
+          <p className="text-sm font-semibold text-warning">
             Posible duplicado detectado
           </p>
           <div className="mt-2 space-y-1.5">
@@ -157,16 +157,18 @@ function DuplicateWarningBanner({
               </div>
             ))}
           </div>
-          <div className="flex gap-3 mt-3">
+          <div className="flex flex-wrap gap-3 mt-3">
             <button
+              type="button"
               onClick={onConfirm}
-              className="text-xs font-medium px-3 py-1.5 rounded-lg bg-warning-muted text-warning border border-warning transition-colors hover:opacity-80"
+              className="min-h-11 inline-flex items-center text-xs font-medium px-3 py-2 rounded-lg bg-warning-muted text-warning border border-warning transition-colors hover:opacity-80"
             >
               No es duplicado, agregar de todos modos
             </button>
             <button
+              type="button"
               onClick={onCancel}
-              className="text-xs font-medium text-warning hover:opacity-80 underline underline-offset-2"
+              className="min-h-11 inline-flex items-center px-2 text-xs font-medium text-warning hover:opacity-80 underline underline-offset-2"
             >
               {UI_TEXT.actions.cancel}
             </button>
@@ -189,25 +191,27 @@ function TransactionFormFooter({
   batchCount: number;
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-4 px-4 sm:px-6 py-4 flex flex-wrap gap-3 border-t border-gray-100 dark:border-gray-700 items-center bg-white dark:bg-gray-800">
-      <button onClick={onSubmit} className="btn-submit">
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-4 px-4 sm:px-6 py-4 flex flex-wrap gap-2.5 sm:gap-3 border-t border-border items-center bg-card">
+      <button type="button" onClick={onSubmit} className="btn-submit flex-1 sm:flex-none">
         {UI_TEXT.actions.add}
       </button>
       {onSubmitAndContinue && (
         <button
+          type="button"
           onClick={onSubmitAndContinue}
           aria-label="Agregar y continuar"
           title="Agregar y seguir ingresando (mantiene cuenta y fecha)"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-solid text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+          className="min-h-11 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border-accent bg-primary/10 px-3.5 py-2.5 text-sm font-medium text-primary-on-surface transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Zap size={18} aria-hidden="true" />
+          <Zap size={16} aria-hidden="true" />
+          <span>Guardar y otra</span>
         </button>
       )}
-      <button onClick={onCancel} className="btn-cancel">
+      <button type="button" onClick={onCancel} className="btn-cancel">
         {UI_TEXT.actions.cancel}
       </button>
       {batchCount > 0 && (
-        <span className="ml-auto text-sm text-purple-600 dark:text-purple-400 font-medium bg-purple-50 dark:bg-purple-900/30 px-3 py-1.5 rounded-full">
+        <span className="ml-auto text-sm text-primary-on-surface font-medium bg-balance-accent px-3 py-1.5 rounded-full tabular-nums">
           {batchCount} agregada{batchCount !== 1 ? 's' : ''}
         </span>
       )}
@@ -241,7 +245,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = memo(({
     >
       <div>
         <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
             <TransactionAccountField
               newTransaction={newTransaction}
               setNewTransaction={setNewTransaction}

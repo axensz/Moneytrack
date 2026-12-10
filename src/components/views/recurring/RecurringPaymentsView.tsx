@@ -94,17 +94,17 @@ export const RecurringPaymentsView: React.FC = () => {
   const [deletePaymentTx, setDeletePaymentTx] = useState<Transaction | null>(null);
   const [busyDelete, setBusyDelete] = useState(false);
   const recurringHeader = (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
       <div>
-        <h2 id="view-heading-recurring" tabIndex={-1} className="text-xl font-bold text-gray-900 dark:text-gray-100">
+        <h2 id="view-heading-recurring" tabIndex={-1} className="text-xl font-bold text-foreground">
           {sectionTitle('recurring')}
         </h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-muted-foreground mt-0.5">
           Gestiona tus suscripciones y pagos recurrentes
         </p>
       </div>
-      <button onClick={() => setShowForm(true)} className="btn-primary">
-        <NewIcon size={18} />
+      <button type="button" onClick={() => setShowForm(true)} className="btn-primary w-full sm:w-auto text-sm">
+        <NewIcon size={18} aria-hidden="true" />
         {UI_TEXT.actions.new} pago
       </button>
     </div>
@@ -193,10 +193,10 @@ export const RecurringPaymentsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div className="space-y-5 pb-16 lg:pb-0 animate-in fade-in slide-in-from-bottom-2 duration-500">
       {/* Header con estadísticas */}
       <div className="card">
-        <div className="mb-6">
+        <div className="mb-5">
           {recurringHeader}
         </div>
 
@@ -226,26 +226,33 @@ export const RecurringPaymentsView: React.FC = () => {
         tone="warning"
         title="Pagos próximos a vencer"
         payments={stats.upcomingPayments}
-        getLabel={(p) => `vence en ${getDaysUntilDue(p)} días`}
+        getLabel={(p) => {
+          const d = getDaysUntilDue(p);
+          if (d <= 0) return 'vence hoy';
+          if (d === 1) return 'vence mañana';
+          return `vence en ${d} días`;
+        }}
         formatCurrency={displayAmount}
       />
 
       {/* Selector de vista */}
       <div className="flex justify-end">
-        <div className="inline-flex rounded-lg border border-border p-0.5 bg-card">
+        <div className="inline-flex rounded-lg border border-border p-1 bg-card gap-1">
           <button
+            type="button"
             onClick={() => setViewMode('list')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${viewMode === 'list' ? 'bg-primary-solid text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
+            className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${viewMode === 'list' ? 'bg-primary-solid text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
             aria-pressed={viewMode === 'list'}
           >
-            <List size={16} /> Lista
+            <List size={16} aria-hidden="true" /> Lista
           </button>
           <button
+            type="button"
             onClick={() => setViewMode('calendar')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${viewMode === 'calendar' ? 'bg-primary-solid text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
+            className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${viewMode === 'calendar' ? 'bg-primary-solid text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
             aria-pressed={viewMode === 'calendar'}
           >
-            <CalendarDays size={16} /> Calendario
+            <CalendarDays size={16} aria-hidden="true" /> Calendario
           </button>
         </div>
       </div>
@@ -265,7 +272,7 @@ export const RecurringPaymentsView: React.FC = () => {
       ) : (
         /* Lista de pagos activos */
         <div className="card">
-          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">
+          <h3 className="text-lg font-semibold mb-4 text-foreground">
             Pagos activos
           </h3>
 
@@ -332,27 +339,29 @@ export const RecurringPaymentsView: React.FC = () => {
       >
         {deletePaymentTx && (
           <>
-            <p className="text-sm text-gray-600 dark:text-gray-300">
-              Pago de {displayAmount(deletePaymentTx.amount)} del{' '}
+            <p className="text-sm text-muted-foreground">
+              Pago de <span className="font-mono tabular-nums font-semibold text-foreground">{displayAmount(deletePaymentTx.amount)}</span> del{' '}
               {new Date(deletePaymentTx.date).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}.
               El periódico volverá a por cobrar o vencido.
             </p>
             <div className="mt-5 space-y-3">
               <button
+                type="button"
                 onClick={handleDeletePayment}
                 disabled={busyDelete}
                 className="w-full text-left p-4 rounded-xl border-2 border-destructive bg-destructive-muted hover:border-destructive transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
               >
-                <span className="block font-semibold text-gray-900 dark:text-gray-100">Eliminar gasto completo</span>
+                <span className="block font-semibold text-foreground">Eliminar gasto completo</span>
                 <span className="block text-sm text-muted-foreground">Borra la transacción y revierte el saldo.</span>
               </button>
               <button
+                type="button"
                 onClick={handleUnlinkPayment}
                 disabled={busyDelete}
                 className="w-full text-left p-4 rounded-xl border-2 border-border hover:border-border-accent transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="block font-semibold text-gray-900 dark:text-gray-100">Solo desmarcar este pago</span>
-                <span className="block text-sm text-gray-500 dark:text-gray-400">Conserva el gasto; solo lo desvincula del periódico.</span>
+                <span className="block font-semibold text-foreground">Solo desmarcar este pago</span>
+                <span className="block text-sm text-muted-foreground">Conserva el gasto; solo lo desvincula del periódico.</span>
               </button>
               <button
                 onClick={() => setDeletePaymentTx(null)}
@@ -383,12 +392,13 @@ export const RecurringPaymentsView: React.FC = () => {
 
 // Componente interno para estado vacío
 const EmptyState: React.FC<{ onCreateClick: () => void }> = ({ onCreateClick }) => (
-  <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-    <Repeat size={48} className="mx-auto mb-3 opacity-30" />
-    <p>No tienes pagos periódicos configurados</p>
+  <div className="text-center py-12 text-muted-foreground">
+    <Repeat size={48} className="mx-auto mb-3 opacity-30" aria-hidden="true" />
+    <p className="text-foreground font-medium">No tienes pagos periódicos configurados</p>
     <button
+      type="button"
       onClick={onCreateClick}
-      className="mt-4 text-primary hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="mt-4 min-h-11 inline-flex items-center px-3 text-sm font-medium text-primary-on-surface hover:underline rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       Crear tu primer pago
     </button>

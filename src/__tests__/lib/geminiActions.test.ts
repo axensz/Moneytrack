@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { buildFinancialContext, parseActionFromFunctionCall, parseActionFromInteractionPayload } from '../../lib/gemini';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  buildFinancialContext,
+  parseActionFromFunctionCall,
+  parseActionFromInteractionPayload,
+  parseActionFromResponse,
+} from '../../lib/gemini';
+import {
+  dispatchChatAction,
+  type ChatActionExecutionContext,
+} from '../../components/chat/hooks/chatActionHandlers';
 import type { Account, Categories, Transaction } from '../../types/finance';
 
 const account: Account = {
@@ -226,5 +235,93 @@ describe('buildFinancialContext privacy mode and 360° domains', () => {
     expect(context).toContain('Carlos');
     expect(context).toContain('METAS DE AHORRO ACTIVAS');
     expect(context).toContain('Fondo Emergencia');
+  });
+
+  it('M4: parseActionFromResponse valida acciones mediante ACTION_CALL_PARSERS y descarta payloads inválidos', () => {
+    const unknown = parseActionFromResponse(
+      'Texto limpio <<<ACTION>>>{"type":"delete_everything","data":{}}<<<END_ACTION>>>',
+    );
+    expect(unknown.text).toBe('Texto limpio');
+    expect(unknown.action).toBeUndefined();
+
+    const malformed = parseActionFromResponse(
+      'Texto <<<ACTION>>>{"type":"add_transaction","data":{"txType":"expense","amount":"999","category":"Otros"}}<<<END_ACTION>>>',
+    );
+    expect(malformed.action).toBeUndefined();
+
+    const valid = parseActionFromResponse(
+      'Listo <<<ACTION>>>{"type":"add_category","data":{"categoryType":"expense","name":"Mascotas"}}<<<END_ACTION>>>',
+    );
+    expect(valid.text).toBe('Listo');
+    expect(valid.action).toEqual({
+      type: 'add_category',
+      data: { categoryType: 'expense', name: 'Mascotas' },
+    });
+  });
+
+  it('M4: dispatchChatAction rechaza montos > 1_000_000_000, bulk_update_category > 100 o vacío, y add_category inválido', async () => {
+    const makeCtx = (): ChatActionExecutionContext => ({
+      msg: { id: 'm1', role: 'model', content: '', proposedAt: Date.now() },
+      accounts: [account],
+      categories,
+      balanceTransactions: [transaction],
+      onAddTransaction: vi.fn().mockResolvedValue(undefined),
+      onUpdateTransaction: vi.fn().mockResolvedValue(undefined),
+      onAddCategory: vi.fn().mockResolvedValue(undefined),
+      operationIdFor: (scope?: string) => `op-${scope ?? 'default'}`,
+      markActionExecuted: vi.fn(),
+      createCategoryAfterCommit: vi.fn().mockResolvedValue(true),
+    });
+
+    await expect(
+      dispatchChatAction(
+        {
+          type: 'add_transaction',
+          data: {
+            txType: 'expense',
+            amount: 1_000_000_001,
+            category: 'Otros',
+            description: 'Excesivo',
+            accountId: 'acc-1',
+            accountName: 'Bancolombia',
+            paid: true,
+          },
+        },
+        makeCtx(),
+      ),
+    ).rejects.toThrow(/Monto inválido/i);
+
+    const oversizedUpdates = Array.from({ length: 101 }, (_, idx) => ({
+      transactionId: `tx-${idx}`,
+      oldCategory: 'Otros',
+      newCategory: 'Alimentacion',
+      description: 'Item',
+    }));
+    await expect(
+      dispatchChatAction(
+        { type: 'bulk_update_category', data: { updates: oversizedUpdates } },
+        makeCtx(),
+      ),
+    ).rejects.toThrow();
+
+    await expect(
+      dispatchChatAction(
+        {
+          type: 'add_category',
+          data: { categoryType: 'invalid' as 'expense', name: 'Test' },
+        },
+        makeCtx(),
+      ),
+    ).rejects.toThrow();
+
+    await expect(
+      dispatchChatAction(
+        {
+          type: 'add_category',
+          data: { categoryType: 'expense', name: '   ' },
+        },
+        makeCtx(),
+      ),
+    ).rejects.toThrow();
   });
 });

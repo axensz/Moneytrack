@@ -8,7 +8,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { afterAll, afterEach, beforeAll, describe, it } from 'vitest';
 
 const PROJECT_ID = 'demo-moneytrack';
@@ -114,5 +114,45 @@ describeWithFirestoreEmulator('settings/planConfig rules contract (SPEC-9)', () 
         declaredIncome: 3_733_580,
       }),
     );
+  });
+
+  it('M4: rechaza startMonth con meses fuera de 01..12 (2026-00, 2026-13, 2026-99)', async () => {
+    for (const invalidMonth of ['2026-00', '2026-13', '2026-99']) {
+      await assertFails(
+        setDoc(planConfigRef(OWNER_ID), {
+          startMonth: invalidMonth,
+          declaredIncome: 3_733_580,
+        }),
+      );
+    }
+  });
+
+  it('M4: endurece budgets allow update exigiendo categoría acotada, monthlyLimit válido e isActive booleano', async () => {
+    const budgetRef = doc(
+      testEnv.authenticatedContext(OWNER_ID).firestore(),
+      'users',
+      OWNER_ID,
+      'budgets',
+      'cat_alimentacion_1',
+    );
+
+    await assertSucceeds(
+      setDoc(budgetRef, {
+        category: 'Alimentación',
+        monthlyLimit: 500_000,
+        isActive: true,
+        createdAt: Timestamp.now(),
+      }),
+    );
+
+    await assertSucceeds(
+      updateDoc(budgetRef, { monthlyLimit: 650_000, isActive: false }),
+    );
+
+    await assertFails(updateDoc(budgetRef, { monthlyLimit: 0 }));
+    await assertFails(updateDoc(budgetRef, { monthlyLimit: -100 }));
+    await assertFails(updateDoc(budgetRef, { monthlyLimit: 1_000_000_001 }));
+    await assertFails(updateDoc(budgetRef, { category: 'x'.repeat(101) }));
+    await assertFails(updateDoc(budgetRef, { isActive: 'true' }));
   });
 });

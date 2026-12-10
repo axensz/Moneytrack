@@ -27,20 +27,21 @@ export interface ChatActionExecutionContext {
   createCategoryAfterCommit: (categoryType: 'income' | 'expense', name: string) => Promise<boolean>;
 }
 
-const MAX_AI_AMOUNT = 999_999_999_999;
+const MAX_AI_AMOUNT = 1_000_000_000;
+const MAX_BULK_AI_UPDATES = 100;
 
 const assertValidAmount = (amount: unknown, prefix = 'Monto inválido'): number => {
-  if (typeof amount !== 'number' || isNaN(amount) || amount <= 0 || amount > MAX_AI_AMOUNT) {
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AI_AMOUNT) {
     throw new Error(`${prefix}: ${amount}`);
   }
   return amount;
 };
 
 const assertValidCategoryName = (category: unknown, message: string): string => {
-  if (!category || typeof category !== 'string' || category.length > 100) {
-    throw new Error(message);
-  }
-  return category;
+  if (typeof category !== 'string') throw new Error(message);
+  const trimmed = category.trim();
+  if (!trimmed || trimmed.length > 100) throw new Error(message);
+  return trimmed;
 };
 
 const resolveActionDate = (
@@ -220,10 +221,23 @@ async function executeBulkUpdateCategoryAction(
   action: Extract<ChatAction, { type: 'bulk_update_category' }>,
   ctx: ChatActionExecutionContext
 ): Promise<void> {
-  const updates = action.data.updates;
+  const updates = action.data?.updates;
+  if (!Array.isArray(updates) || updates.length === 0 || updates.length > MAX_BULK_AI_UPDATES) {
+    throw new Error(`Cantidad de actualizaciones inválida (máximo ${MAX_BULK_AI_UPDATES})`);
+  }
+  const normalizedUpdates = updates.map(update => {
+    if (!update || typeof update.transactionId !== 'string' || !update.transactionId.trim()) {
+      throw new Error('ID de transacción inválido en recategorización masiva');
+    }
+    return {
+      ...update,
+      transactionId: update.transactionId.trim(),
+      newCategory: assertValidCategoryName(update.newCategory, 'Categoría nueva inválida'),
+    };
+  });
   const txById = new Map(ctx.balanceTransactions.map(tx => [tx.id, tx] as const));
   const validUpdates = [...new Map(
-    updates
+    normalizedUpdates
       .filter(update => txById.has(update.transactionId))
       .map(update => [update.transactionId, update] as const)
   ).values()];
@@ -247,7 +261,7 @@ async function executeBulkUpdateCategoryAction(
   for (const category of newCategories.values()) {
     if (!(await ctx.createCategoryAfterCommit(category.categoryType, category.name))) return;
   }
-  const skipped = updates.length - validUpdates.length;
+  const skipped = normalizedUpdates.length - validUpdates.length;
   const skipNote = skipped > 0 ? ` (${skipped} no encontradas)` : '';
   ctx.markActionExecuted(
     `✅ ¡Listo! Se recategorizaron **${validUpdates.length} transacciones** correctamente${skipNote}.`
@@ -273,9 +287,13 @@ export async function dispatchChatAction(
       return executeBulkUpdateCategoryAction(action, ctx);
     case 'add_category': {
       const d = action.data;
-      await ctx.onAddCategory(d.categoryType, d.name);
+      if (d?.categoryType !== 'income' && d?.categoryType !== 'expense') {
+        throw new Error('Tipo de categoría inválido');
+      }
+      const safeName = assertValidCategoryName(d.name, 'Nombre de categoría inválido');
+      await ctx.onAddCategory(d.categoryType, safeName);
       const label = d.categoryType === 'expense' ? 'gastos' : 'ingresos';
-      ctx.markActionExecuted(`✅ ¡Listo! Se creó la categoría **"${d.name}"** en ${label}.`);
+      ctx.markActionExecuted(`✅ ¡Listo! Se creó la categoría **"${safeName}"** en ${label}.`);
       return;
     }
   }

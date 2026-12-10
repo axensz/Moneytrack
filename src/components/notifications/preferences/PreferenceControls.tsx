@@ -20,7 +20,7 @@ export function SwitchInput({
   return (
     <label
       htmlFor={id}
-      className={`relative inline-flex items-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <span className="sr-only">{label}</span>
       <input
@@ -33,7 +33,7 @@ export function SwitchInput({
         disabled={disabled}
         className="sr-only peer"
       />
-      <div className="w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-primary-solid" />
+      <div className="relative w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-primary-solid" />
     </label>
   );
 }

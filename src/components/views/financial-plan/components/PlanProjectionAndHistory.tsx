@@ -143,19 +143,19 @@ export const PlanMonthlyHistoryCard: React.FC<{
           return (
             <div
               key={m.key}
-              className={`flex items-center gap-3 py-2.5 px-3 rounded-xl transition-colors ${isCurrent ? 'bg-purple-50/50 dark:bg-purple-900/10 border border-purple-200/30 dark:border-purple-800/20' : 'hover:bg-gray-50 dark:hover:bg-gray-800/30'}`}
+              className={`flex items-center gap-3 py-2.5 px-3 rounded-xl transition-colors ${isCurrent ? 'bg-surface-primary border border-border-accent' : 'hover:bg-muted/60'}`}
             >
-              <span className={`text-[11px] font-semibold w-14 shrink-0 ${isCurrent ? 'text-purple-600 dark:text-purple-400' : 'text-gray-500 dark:text-gray-400'}`}>
+              <span className={`text-[11px] font-semibold w-14 shrink-0 ${isCurrent ? 'text-primary-on-surface' : 'text-muted-foreground'}`}>
                 {m.label}{isCurrent ? ' •' : ''}
               </span>
-              <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+              <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-[width] duration-500 ${isPositive ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                  className={`h-full rounded-full transition-[width] duration-500 ${isPositive ? 'bg-success' : 'bg-destructive'}`}
                   style={{ width: `${barWidth}%` }}
                 />
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className={`text-xs font-bold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                <span className={`text-xs font-bold tabular-nums ${isPositive ? 'text-success' : 'text-destructive'}`}>
                   {isPositive ? '+' : ''}{m.savingsRate}%
                 </span>
               </div>

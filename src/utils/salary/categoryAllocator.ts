@@ -17,7 +17,7 @@ import {
   type CategoryTrendInsight,
 } from '../financialPlanIntelligence';
 import { roundMoney } from '../formatters';
-import { monthKeyOf, toValidDate } from '../recurringDates';
+import { monthKeyOf, recurringDueDateForMonth, toValidDate } from '../recurringDates';
 import {
   DEFAULT_VARIABLE_WEIGHTS,
   EXCLUDED_ALLOCATION_CATEGORIES,
@@ -57,7 +57,7 @@ interface CandidateCategory {
   category: string;
   historicalTotal: number;
   historicalVariableNet: number;
-  recurringMonthlyAmount: number;
+  recurringDueThisMonth: number;
   group: BudgetCategoryGroup;
   refWeight: number;
 }
@@ -107,7 +107,7 @@ function isEligibleVariableCategory(input: {
 }
 
 function buildFallbackCandidates(
-  recurringByNormCat: ReadonlyMap<string, number>,
+  dueThisMonthByNormCat: ReadonlyMap<string, number>,
   expenseCategories?: readonly string[],
 ): Map<string, Omit<CandidateCategory, 'norm' | 'refWeight'>> {
   const map = new Map<string, Omit<CandidateCategory, 'norm' | 'refWeight'>>();
@@ -117,7 +117,7 @@ function buildFallbackCandidates(
       category: canonical,
       historicalTotal: 0,
       historicalVariableNet: 0,
-      recurringMonthlyAmount: recurringByNormCat.get(def.normalized) ?? 0,
+      recurringDueThisMonth: dueThisMonthByNormCat.get(def.normalized) ?? 0,
       group: classifyBudgetCategory(canonical),
     });
   }
@@ -127,10 +127,17 @@ function buildFallbackCandidates(
 function collectEligibleCandidates(input: {
   trends: ReadonlyMap<string, CategoryTrendInsight>;
   currentSpentByNorm: ReadonlyMap<string, CurrentMonthCategorySpend>;
-  recurringByNormCat: ReadonlyMap<string, number>;
+  monthlyRecurringByNormCat: ReadonlyMap<string, number>;
+  dueThisMonthByNormCat: ReadonlyMap<string, number>;
   expenseCategories?: readonly string[];
 }): CandidateCategory[] {
-  const { trends, currentSpentByNorm, recurringByNormCat, expenseCategories } = input;
+  const {
+    trends,
+    currentSpentByNorm,
+    monthlyRecurringByNormCat,
+    dueThisMonthByNormCat,
+    expenseCategories,
+  } = input;
   const validNormSet =
     expenseCategories && expenseCategories.length > 0
       ? new Set(expenseCategories.map(normalizeBudgetCategory))
@@ -139,39 +146,49 @@ function collectEligibleCandidates(input: {
   let candidates = new Map<string, Omit<CandidateCategory, 'norm' | 'refWeight'>>();
 
   for (const trend of trends.values()) {
-    if (!isEligibleVariableCategory({ category: trend.category, totalHistorical: trend.ewmaSpent, recurringByNormCat, validNormSet })) {
+    if (!isEligibleVariableCategory({
+      category: trend.category,
+      totalHistorical: trend.ewmaSpent,
+      recurringByNormCat: monthlyRecurringByNormCat,
+      validNormSet,
+    })) {
       continue;
     }
     const norm = normalizeBudgetCategory(trend.category);
     const canonical = resolveCanonicalCategory(trend.category, expenseCategories);
-    const recurringAmt = recurringByNormCat.get(norm) ?? 0;
+    const monthlyRecurringAmt = monthlyRecurringByNormCat.get(norm) ?? 0;
     const nextTotal = (candidates.get(norm)?.historicalTotal ?? 0) + trend.ewmaSpent;
     candidates.set(norm, {
       category: canonical,
       historicalTotal: nextTotal,
-      historicalVariableNet: Math.max(0, nextTotal - recurringAmt),
-      recurringMonthlyAmount: recurringAmt,
+      historicalVariableNet: Math.max(0, nextTotal - monthlyRecurringAmt),
+      recurringDueThisMonth: dueThisMonthByNormCat.get(norm) ?? 0,
       group: classifyBudgetCategory(canonical),
     });
   }
 
   for (const [norm, entry] of currentSpentByNorm.entries()) {
     if (candidates.has(norm)) continue;
-    if (!isEligibleVariableCategory({ category: entry.label, totalHistorical: entry.totalAmount, recurringByNormCat, validNormSet })) {
+    if (!isEligibleVariableCategory({
+      category: entry.label,
+      totalHistorical: entry.totalAmount,
+      recurringByNormCat: monthlyRecurringByNormCat,
+      validNormSet,
+    })) {
       continue;
     }
-    const recurringAmt = recurringByNormCat.get(norm) ?? 0;
+    const monthlyRecurringAmt = monthlyRecurringByNormCat.get(norm) ?? 0;
     candidates.set(norm, {
       category: entry.label,
       historicalTotal: entry.totalAmount,
-      historicalVariableNet: Math.max(0, entry.totalAmount - recurringAmt),
-      recurringMonthlyAmount: recurringAmt,
+      historicalVariableNet: Math.max(0, entry.totalAmount - monthlyRecurringAmt),
+      recurringDueThisMonth: dueThisMonthByNormCat.get(norm) ?? 0,
       group: classifyBudgetCategory(entry.label),
     });
   }
 
   if (candidates.size === 0) {
-    candidates = buildFallbackCandidates(recurringByNormCat, expenseCategories);
+    candidates = buildFallbackCandidates(dueThisMonthByNormCat, expenseCategories);
   }
 
   return Array.from(candidates.entries())
@@ -185,17 +202,69 @@ function collectEligibleCandidates(input: {
     .slice(0, SPENDING_PLAN_POLICY.maxSyncCategories);
 }
 
+function rebalanceToCap(
+  provisional: Array<CandidateCategory & { variablePortion: number }>,
+  variableSpendingCap: number,
+  effectiveMinCap: number,
+  roundStep: number,
+): Array<CandidateCategory & { variablePortion: number }> {
+  if (provisional.length === 0) return provisional;
+  const targetTotal = Math.min(
+    variableSpendingCap,
+    Math.max(effectiveMinCap, roundToStep(variableSpendingCap, roundStep)),
+  );
+  const sumVar = provisional.reduce((sum, item) => sum + item.variablePortion, 0);
+  const residual = targetTotal - sumVar;
+  if (residual > 0) {
+    const largestIdx = provisional.reduce(
+      (best, item, idx) => (item.variablePortion > provisional[best].variablePortion ? idx : best),
+      0,
+    );
+    provisional[largestIdx].variablePortion += residual;
+    return provisional;
+  }
+
+  let excess = sumVar - variableSpendingCap;
+  while (excess > 0) {
+    const largestIdx = provisional.reduce(
+      (best, item, idx) => (item.variablePortion > provisional[best].variablePortion ? idx : best),
+      0,
+    );
+    const available = provisional[largestIdx].variablePortion - effectiveMinCap;
+    if (available <= 0) {
+      const cut = Math.min(excess, provisional[largestIdx].variablePortion);
+      if (cut <= 0) break;
+      provisional[largestIdx].variablePortion -= cut;
+      excess -= cut;
+    } else {
+      const cut = Math.min(excess, available);
+      provisional[largestIdx].variablePortion -= cut;
+      excess -= cut;
+    }
+  }
+  return provisional;
+}
+
 function distributeVariablePortions(
   ranked: readonly CandidateCategory[],
   variableSpendingCap: number,
   roundStep: number,
 ): Array<CandidateCategory & { variablePortion: number }> {
-  const totalHist = ranked.reduce((sum, item) => sum + item.historicalVariableNet, 0);
-  const totalRef = ranked.reduce((sum, item) => sum + item.refWeight, 0);
+  if (ranked.length === 0 || variableSpendingCap <= 0) return [];
+  const minCap =
+    variableSpendingCap >= SPENDING_PLAN_POLICY.minCategoryCapThreshold
+      ? SPENDING_PLAN_POLICY.minCategoryCapLarge
+      : SPENDING_PLAN_POLICY.minCategoryCapSmall;
+  const maxFitCategories = Math.max(1, Math.floor(variableSpendingCap / minCap));
+  const selected = ranked.slice(0, maxFitCategories);
+  const effectiveMinCap = Math.min(minCap, Math.floor(variableSpendingCap / selected.length));
 
-  const weighted = ranked.map(item => {
+  const totalHist = selected.reduce((sum, item) => sum + item.historicalVariableNet, 0);
+  const totalRef = selected.reduce((sum, item) => sum + item.refWeight, 0);
+
+  const weighted = selected.map(item => {
     const histShare = totalHist > 0 ? item.historicalVariableNet / totalHist : 0;
-    const refShare = totalRef > 0 ? item.refWeight / totalRef : 1 / ranked.length;
+    const refShare = totalRef > 0 ? item.refWeight / totalRef : 1 / selected.length;
     const blended =
       totalHist > 0
         ? histShare * SPENDING_PLAN_POLICY.historicalWeightShare +
@@ -207,31 +276,15 @@ function distributeVariablePortions(
   });
 
   const weightSum = weighted.reduce((sum, item) => sum + item.weight, 0);
-  const minCap =
-    variableSpendingCap >= SPENDING_PLAN_POLICY.minCategoryCapThreshold
-      ? SPENDING_PLAN_POLICY.minCategoryCapLarge
-      : SPENDING_PLAN_POLICY.minCategoryCapSmall;
-
   const provisional = weighted.map(item => ({
     ...item,
     variablePortion: Math.max(
-      minCap,
+      effectiveMinCap,
       roundToStep(weightSum > 0 ? (item.weight / weightSum) * variableSpendingCap : 0, roundStep),
     ),
   }));
 
-  const sumVar = provisional.reduce((sum, item) => sum + item.variablePortion, 0);
-  const residual = Math.max(roundStep, roundToStep(variableSpendingCap, roundStep)) - sumVar;
-  if (provisional.length > 0 && residual !== 0) {
-    const largestIdx = provisional.reduce(
-      (best, item, idx) => (item.variablePortion > provisional[best].variablePortion ? idx : best),
-      0,
-    );
-    const adjusted = provisional[largestIdx].variablePortion + residual;
-    if (adjusted >= minCap) provisional[largestIdx].variablePortion = adjusted;
-  }
-
-  return provisional;
+  return rebalanceToCap(provisional, variableSpendingCap, effectiveMinCap, roundStep);
 }
 
 function toAllocationItem(
@@ -240,8 +293,8 @@ function toAllocationItem(
   roundStep: number,
 ): CategorySpendingAllocation {
   const monthlyLimit =
-    item.recurringMonthlyAmount > 0
-      ? roundToStep(item.variablePortion + item.recurringMonthlyAmount, roundStep)
+    item.recurringDueThisMonth > 0
+      ? roundToStep(item.variablePortion + item.recurringDueThisMonth, roundStep)
       : item.variablePortion;
   const spentThisMonth = roundMoney(currentSpentByNorm.get(item.norm)?.totalAmount ?? 0);
   const remainingThisMonth = Math.max(0, roundMoney(monthlyLimit - spentThisMonth));
@@ -289,18 +342,26 @@ export function buildCategoryAllocations(input: {
 
   if (variableSpendingCap <= 0) return [];
 
-  const recurringByNormCat = new Map<string, number>();
+  const [yearStr, monthStr] = currentKey.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr) - 1;
+  const monthlyRecurringByNormCat = new Map<string, number>();
+  const dueThisMonthByNormCat = new Map<string, number>();
   for (const rp of recurringPayments) {
-    if (!rp.isActive || rp.frequency !== 'monthly') continue;
+    if (!recurringDueDateForMonth(rp, year, month)) continue;
     const norm = normalizeBudgetCategory(rp.category);
-    recurringByNormCat.set(norm, (recurringByNormCat.get(norm) ?? 0) + rp.amount);
+    dueThisMonthByNormCat.set(norm, (dueThisMonthByNormCat.get(norm) ?? 0) + rp.amount);
+    if (rp.frequency === 'monthly') {
+      monthlyRecurringByNormCat.set(norm, (monthlyRecurringByNormCat.get(norm) ?? 0) + rp.amount);
+    }
   }
 
   const trends = resolveTrends(transactions, currentKey, input.categoryTrends);
   const ranked = collectEligibleCandidates({
     trends,
     currentSpentByNorm,
-    recurringByNormCat,
+    monthlyRecurringByNormCat,
+    dueThisMonthByNormCat,
     expenseCategories,
   });
 

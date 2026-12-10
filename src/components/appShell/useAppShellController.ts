@@ -179,9 +179,10 @@ function useTransactionFormShell(params: {
     if (success) setBatchCount(prev => prev + 1);
   }, [handleAddAndContinue]);
 
+  const { restoreTransaction } = txDomain;
   const handleRestoreTransaction = useCallback(
-    (transaction: Transaction) => txDomain.restoreTransaction(transaction),
-    [txDomain],
+    (transaction: Transaction) => restoreTransaction(transaction),
+    [restoreTransaction],
   );
 
   return {
@@ -285,12 +286,16 @@ export function useAppShellController({
     handleCloseForm: formShell.handleCloseForm,
   });
 
+  const { setPendingBudgetDraft } = modals;
   const handleUseBudgetSuggestion = useCallback((category: string, suggestedLimit: number) => {
-    modals.setPendingBudgetDraft({ category, suggestedLimit });
+    setPendingBudgetDraft({ category, suggestedLimit });
     setView('budgets');
-  }, [modals, setView]);
+  }, [setPendingBudgetDraft, setView]);
 
-  const handleBudgetDraftApplied = useCallback(() => modals.setPendingBudgetDraft(null), [modals]);
+  const handleBudgetDraftApplied = useCallback(
+    () => setPendingBudgetDraft(null),
+    [setPendingBudgetDraft],
+  );
   const handleGoToAccounts = useCallback(() => {
     handleDismissWelcomeModal();
     setView('accounts');

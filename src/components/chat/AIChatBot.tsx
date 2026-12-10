@@ -16,6 +16,7 @@ interface AIChatBotProps {
   isOpen: boolean;
   onClose: () => void;
   returnFocusRef: React.RefObject<HTMLElement | null>;
+  userId?: string | null;
 }
 
 function useChatFinanceDomains() {
@@ -76,17 +77,19 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ totalTokens, onClearChat, onClo
     </div>
     <div className="flex items-center gap-1 relative z-10">
       <button
+        type="button"
         data-assistant-focus-fallback
         onClick={onClearChat}
-        className="p-2 rounded-lg hover:bg-white/15 transition-colors"
+        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:bg-white/15 transition-colors"
         title="Limpiar chat"
         aria-label="Limpiar conversación"
       >
         <Trash2 size={16} className="drop-shadow-sm" />
       </button>
       <button
+        type="button"
         onClick={onClose}
-        className="p-2 rounded-lg hover:bg-white/15 transition-colors"
+        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:bg-white/15 transition-colors"
         aria-label="Cerrar chat"
       >
         <X size={18} className="drop-shadow-sm" />
@@ -143,9 +146,11 @@ export const AIChatBot: React.FC<AIChatBotProps> = memo(({
   isOpen,
   onClose,
   returnFocusRef,
+  userId = null,
 }) => {
   const domains = useChatFinanceDomains();
   const session = useAIChatSession({
+    userId,
     balanceTransactions: domains.balanceTransactions,
     balancesReady: domains.balancesReady,
     accounts: domains.accounts,
@@ -179,9 +184,10 @@ export const AIChatBot: React.FC<AIChatBotProps> = memo(({
   );
   const configured = isGeminiConfigured();
 
+  const { sendMessage, input } = session;
   const handleSend = useCallback(() => {
-    void session.sendMessage(session.input);
-  }, [session]);
+    void sendMessage(input);
+  }, [sendMessage, input]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -191,8 +197,8 @@ export const AIChatBot: React.FC<AIChatBotProps> = memo(({
   }, [handleSend]);
 
   const handleSuggestion = useCallback((text: string) => {
-    void session.sendMessage(text);
-  }, [session]);
+    void sendMessage(text);
+  }, [sendMessage]);
 
   // El shell controla la visibilidad; mantener este componente montado conserva
   // el borrador y la conversación entre cierres.

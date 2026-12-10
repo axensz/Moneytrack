@@ -45,7 +45,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ onGoToTransactions }) => {
   const displayAmount = (amount: number) => hideBalances ? '••••••' : formatCurrency(amount);
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div className="space-y-6 pb-16 lg:pb-0 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <h2 id="view-heading-stats" tabIndex={-1} className="sr-only">{sectionTitle('stats')}</h2>
       {!hasTransactions ? (
         <section className="card py-12 text-center" aria-labelledby="stats-empty-title">

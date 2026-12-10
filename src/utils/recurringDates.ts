@@ -377,3 +377,37 @@ export const isRecurringPaidForCycle = (
     return time >= startMs && time < endMs;
   });
 };
+
+/**
+ * Determina si un pago periódico vencido en el mes calendario `(year, month)`
+ * ya fue pagado para ESE mes (sin confundirlo con un pago del ciclo anterior
+ * cuando `referenceDate` aún es anterior a `dueDay`).
+ */
+export const isRecurringPaidForMonth = (
+  payment: RecurringPayment,
+  source: readonly Transaction[] | ReadonlyMap<string, readonly Transaction[]>,
+  year: number,
+  month: number,
+): boolean => {
+  if (!payment.id) return false;
+  const dueDate = recurringDueDateForMonth(payment, year, month);
+  if (!dueDate) return false;
+
+  const candidates: readonly Transaction[] = source instanceof Map
+    ? (source.get(payment.id) ?? [])
+    : source;
+  if (candidates.length === 0) return false;
+
+  const targetCycleKey = cycleKey(payment, dueDate);
+  const targetMonthKey = monthKeyOf(dueDate);
+
+  return candidates.some(t => {
+    if (!t.paid || t.recurringPaymentId !== payment.id) return false;
+    if (t.recurringCycle) {
+      return t.recurringCycle === targetCycleKey || t.recurringCycle === targetMonthKey;
+    }
+    const txDate = toValidDate(t.date);
+    if (!txDate) return false;
+    return monthKeyOf(txDate) === targetMonthKey;
+  });
+};

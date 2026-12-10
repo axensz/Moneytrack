@@ -50,15 +50,17 @@ export function BaseModal({
   closeOnBackdrop = true,
   closeOnEscape = true,
 }: BaseModalProps) {
-  // A11y (scroll lock, Escape, focus trap, restauración de foco) centralizada.
-  const { modalRef, onKeyDown } = useModalA11y({ isOpen, onClose, closeOnEscape });
-
   // Mantener montado durante la salida (Emil: nada desaparece de golpe).
   // `closing` dispara las clases animate-out; el timeout desmonta tras 160ms
   // (debe ser >= la duración de .animate-out = 150ms). Timeout en vez de
   // animationend → no se puede quedar colgado abierto si el evento no dispara.
   const [rendered, setRendered] = useState(isOpen);
   const [closing, setClosing] = useState(false);
+
+  // A11y (scroll lock, Escape, focus trap, restauración de foco) centralizada.
+  // Se activa con isOpen && rendered para que modales montados de forma
+  // persistente (p. ej. TransactionForm) ya tengan modalRef.current en el DOM.
+  const { modalRef, onKeyDown } = useModalA11y({ isOpen: isOpen && rendered, onClose, closeOnEscape });
 
   useEffect(() => {
     if (isOpen) {

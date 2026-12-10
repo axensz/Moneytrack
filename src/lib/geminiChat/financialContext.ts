@@ -65,7 +65,8 @@ function buildExpenseAndIncomeBreakdowns(
 }
 
 function buildAccountsOverview(accounts: Account[], transactions: Transaction[]) {
-  const accountsSummary = accounts
+  const activeAccounts = accounts.filter(a => !a.archived);
+  const accountsSummary = activeAccounts
     .map(a => {
       const balance = BalanceCalculator.calculateAccountBalance(a, transactions);
       if (a.type === 'credit') {
@@ -77,11 +78,11 @@ function buildAccountsOverview(accounts: Account[], transactions: Transaction[])
     })
     .join('\n');
 
-  const totalBalance = accounts
+  const totalBalance = activeAccounts
     .filter(a => a.type !== 'credit')
     .reduce((sum, a) => sum + BalanceCalculator.calculateAccountBalance(a, transactions), 0);
 
-  const totalCreditDebt = accounts
+  const totalCreditDebt = activeAccounts
     .filter(a => a.type === 'credit')
     .reduce((sum, a) => sum + getCreditCardUsedCredit(a, transactions), 0);
 

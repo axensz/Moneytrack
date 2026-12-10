@@ -155,22 +155,24 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
   };
 
   return (
-    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div className="space-y-4 pb-16 lg:pb-0 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="card">
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
-            <h2 id="view-heading-budgets" tabIndex={-1} className="text-lg font-bold text-gray-900 dark:text-gray-100">
+            <h2 id="view-heading-budgets" tabIndex={-1} className="text-xl font-bold text-foreground">
               <button
                 type="button"
                 onClick={() => setBudgetsMinimized(prev => !prev)}
                 aria-expanded={!budgetsMinimized}
-                className="flex items-center gap-2 rounded-lg text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg text-left transition-colors hover:text-primary-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span>{sectionTitle('budgets')}</span>
-                {budgetsMinimized ? <ChevronDown size={16} className="text-gray-400" /> : <ChevronUp size={16} className="text-gray-400" />}
+                {budgetsMinimized
+                  ? <ChevronDown size={16} className="text-muted-foreground" aria-hidden="true" />
+                  : <ChevronUp size={16} className="text-muted-foreground" aria-hidden="true" />}
               </button>
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Límites mensuales por categoría</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Límites mensuales por categoría</p>
           </div>
           {availableCategories.length > 0 && (
             <button
@@ -178,28 +180,38 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
               onClick={handleToggleBudgetForm}
               className="btn-primary text-sm"
             >
-              <NewIcon size={16} /> {UI_TEXT.actions.new}
+              <NewIcon size={16} aria-hidden="true" /> {UI_TEXT.actions.new}
             </button>
           )}
         </div>
 
         {!budgetsMinimized && budgetStats.active > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-            <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-900/20">
-              <p className="text-lg font-bold text-purple-700 dark:text-purple-300">{budgetStats.active}</p>
-              <p className="text-[10px] text-purple-600 dark:text-purple-400">Activos</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+              <p className="text-xs font-medium text-muted-foreground">Activos</p>
+              <p className="mt-1 text-base sm:text-lg font-bold font-mono tabular-nums text-foreground">
+                {budgetStats.active}
+              </p>
             </div>
-            <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/20">
-              <p className="text-xs font-bold text-blue-700 dark:text-blue-300">{displayAmount(budgetStats.totalBudgeted)}</p>
-              <p className="text-[10px] text-blue-600 dark:text-blue-400">Presupuestado</p>
+            <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+              <p className="text-xs font-medium text-muted-foreground">Presupuestado</p>
+              <p className="mt-1 text-base sm:text-lg font-bold font-mono tabular-nums text-foreground break-words">
+                {displayAmount(budgetStats.totalBudgeted)}
+              </p>
             </div>
-            <div className="p-2.5 rounded-xl bg-green-50 dark:bg-green-900/20">
-              <p className="text-xs font-bold text-green-700 dark:text-green-300">{displayAmount(budgetStats.totalSpent)}</p>
-              <p className="text-[10px] text-green-600 dark:text-green-400">Gastado</p>
+            <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+              <p className="text-xs font-medium text-muted-foreground">Gastado</p>
+              <p className="mt-1 text-base sm:text-lg font-bold font-mono tabular-nums text-foreground break-words">
+                {displayAmount(budgetStats.totalSpent)}
+              </p>
             </div>
-            <div className={`p-2.5 rounded-xl ${budgetStats.exceeded > 0 ? 'bg-red-50 dark:bg-red-900/20' : 'bg-gray-50 dark:bg-gray-800/50'}`}>
-              <p className={`text-lg font-bold ${budgetStats.exceeded > 0 ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground'}`}>{budgetStats.exceeded}</p>
-              <p className="text-[10px] text-muted-foreground">Excedidos</p>
+            <div className={`rounded-xl p-3 flex flex-col justify-between ${budgetStats.exceeded > 0 ? 'bg-destructive-muted' : 'bg-muted/50'}`}>
+              <p className={`text-xs font-medium ${budgetStats.exceeded > 0 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                Excedidos
+              </p>
+              <p className={`mt-1 text-base sm:text-lg font-bold font-mono tabular-nums ${budgetStats.exceeded > 0 ? 'text-destructive' : 'text-foreground'}`}>
+                {budgetStats.exceeded}
+              </p>
             </div>
           </div>
         )}
@@ -209,7 +221,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
         <>
           {showForm && (
             <form className="card" aria-labelledby="new-budget-title" onSubmit={handleBudgetSubmit} noValidate>
-              <h3 id="new-budget-title" className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Nuevo presupuesto</h3>
+              <h3 id="new-budget-title" className="text-sm font-semibold text-foreground mb-3">Nuevo presupuesto</h3>
               <div className="space-y-3">
                 <div>
                   <label htmlFor="new-budget-category" className="block text-xs font-medium text-muted-foreground mb-1">Categoría</label>
@@ -228,16 +240,16 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
                 </div>
 
                 {selectedRecommendation && selectedRecommendation.suggestedLimit > 0 && (
-                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50">
-                    <p className="text-xs text-purple-800 dark:text-purple-200">
-                      <Sparkles size={12} className="inline mr-1" />
-                      Sugerencia: <strong>{formatCurrency(selectedRecommendation.suggestedLimit)}/mes</strong>
-                      <span className="block text-purple-500 dark:text-purple-300/80">{selectedRecommendation.reason}</span>
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-lg bg-primary/5 border border-border-accent">
+                    <p className="text-xs text-foreground">
+                      <Sparkles size={12} className="inline mr-1 text-primary-on-surface" aria-hidden="true" />
+                      Sugerencia: <strong className="font-mono tabular-nums">{formatCurrency(selectedRecommendation.suggestedLimit)}/mes</strong>
+                      <span className="block text-muted-foreground mt-0.5">{selectedRecommendation.reason}</span>
                     </p>
                     <button
                       type="button"
                       onClick={() => setFormData(f => ({ ...f, monthlyLimit: String(selectedRecommendation.suggestedLimit) }))}
-                      className="shrink-0 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-purple-600 text-white hover:bg-purple-700 transition-colors"
+                      className="shrink-0 min-h-11 px-3 text-xs font-semibold rounded-lg bg-primary-solid text-primary-foreground hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Usar
                     </button>
@@ -251,7 +263,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
                     type="text" inputMode="numeric"
                     value={formatNumberForInput(formData.monthlyLimit)}
                     onChange={e => setFormData(f => ({ ...f, monthlyLimit: unformatNumber(e.target.value) }))}
-                    placeholder="Límite mensual" className="input-base"
+                    placeholder="Límite mensual" className="input-base font-mono tabular-nums"
                     aria-invalid={Boolean(formErrors.monthlyLimit)}
                     aria-describedby={formErrors.monthlyLimit ? 'new-budget-limit-error' : undefined}
                   />
@@ -279,35 +291,47 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
           )}
 
           {budgetStatuses.length > 0 ? (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {budgetStatuses.map(({ budget, spent, remaining, percentage, status }) => (
-                <div key={budget.id} className="card p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
+                <div key={budget.id} className="card p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       {getStatusIcon(status)}
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white">{budget.category}</span>
+                      <span className="text-sm font-semibold text-foreground truncate">{budget.category}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <button type="button" aria-label={`${budget.isActive ? 'Desactivar' : 'Activar'} presupuesto de ${budget.category}`} onClick={() => updateBudget(budget.id!, { isActive: !budget.isActive })} className="p-1 text-gray-400 hover:text-gray-600">
-                        {budget.isActive ? <ToggleRight size={18} className="text-purple-500" /> : <ToggleLeft size={18} />}
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        aria-label={`${budget.isActive ? 'Desactivar' : 'Activar'} presupuesto de ${budget.category}`}
+                        onClick={() => updateBudget(budget.id!, { isActive: !budget.isActive })}
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        {budget.isActive
+                          ? <ToggleRight size={20} className="text-primary-on-surface" aria-hidden="true" />
+                          : <ToggleLeft size={20} aria-hidden="true" />}
                       </button>
-                      <button type="button" aria-label={`Eliminar presupuesto de ${budget.category}`} onClick={() => handleDelete(budget.id!, budget.category)} className="p-1 text-gray-400 hover:text-red-500">
-                        <Trash2 size={14} />
+                      <button
+                        type="button"
+                        aria-label={`Eliminar presupuesto de ${budget.category}`}
+                        onClick={() => handleDelete(budget.id!, budget.category)}
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive-muted hover:text-destructive transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
-                  <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  <div className="flex justify-between gap-2 text-xs text-muted-foreground mb-1.5 font-mono tabular-nums">
                     <span>{displayAmount(spent)} gastado</span>
                     <span>{displayAmount(remaining)} disponible</span>
                   </div>
-                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
                     <div
-                      className={`h-2 rounded-full transition-[width] duration-500 ${status === 'exceeded' ? 'bg-red-500' : status === 'warning' ? 'bg-amber-500' : 'bg-green-500'}`}
+                      className={`h-2 rounded-full transition-[width] duration-500 ${status === 'exceeded' ? 'bg-destructive' : status === 'warning' ? 'bg-warning' : 'bg-success'}`}
                       style={{ width: `${Math.min(100, percentage)}%` }}
                     />
                   </div>
-                  <div className="flex justify-between mt-1">
-                    <span className={`text-xs font-medium ${status === 'exceeded' ? 'text-red-600' : status === 'warning' ? 'text-amber-600' : 'text-green-600'}`}>{percentage}%</span>
+                  <div className="flex justify-between gap-2 mt-1.5 font-mono tabular-nums">
+                    <span className={`text-xs font-semibold ${status === 'exceeded' ? 'text-destructive' : status === 'warning' ? 'text-warning' : 'text-success'}`}>{percentage}%</span>
                     <span className="text-xs text-muted-foreground">Límite: {displayAmount(budget.monthlyLimit)}</span>
                   </div>
                 </div>
@@ -315,9 +339,9 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
             </div>
           ) : (
             !showForm && (
-              <div className="card text-center py-8 text-gray-500 dark:text-gray-400">
-                <PieChart size={40} className="mx-auto mb-3 opacity-30" />
-                <p className="text-sm">No hay presupuestos configurados</p>
+              <div className="card text-center py-8 text-muted-foreground">
+                <PieChart size={40} className="mx-auto mb-3 opacity-30" aria-hidden="true" />
+                <p className="text-sm text-foreground font-medium">No hay presupuestos configurados</p>
                 <p className="text-xs mt-1">Define límites de gasto por categoría</p>
               </div>
             )
@@ -329,16 +353,20 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
         <div className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <Sparkles size={18} className="text-primary" />
+              <Sparkles size={18} className="text-primary-on-surface" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">{sectionTitle('financial-plan')}</h3>
+              <h3 className="text-sm font-bold text-foreground">{sectionTitle('financial-plan')}</h3>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 Score, acciones y proyección de ahorro viven en una vista propia.
               </p>
             </div>
           </div>
-          <button type="button" onClick={onOpenFinancialPlan} className="btn-secondary justify-center text-sm">
+          <button
+            type="button"
+            onClick={onOpenFinancialPlan}
+            className="min-h-11 inline-flex items-center justify-center rounded-lg border border-border-accent bg-primary/10 px-4 py-2 text-sm font-medium text-primary-on-surface transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             Abrir plan
           </button>
         </div>
@@ -350,7 +378,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
         message={budgetToDelete && (
           <>
             ¿Eliminar el presupuesto de{' '}
-            <span className="font-semibold text-gray-900 dark:text-white">{budgetToDelete.category}</span>?
+            <span className="font-semibold text-foreground">{budgetToDelete.category}</span>?
           </>
         )}
         confirmLabel={UI_TEXT.actions.delete}

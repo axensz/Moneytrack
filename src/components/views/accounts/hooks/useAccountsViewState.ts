@@ -100,7 +100,7 @@ function deriveAccountGroups(
   getAccountBalance: (accountId: string) => number
 ) {
   const savingsAccounts = accounts.filter((acc) => acc.type === 'savings' && !acc.archived);
-  const creditCards = accounts.filter((acc) => acc.type === 'credit' && acc.id);
+  const creditCards = accounts.filter((acc) => acc.type === 'credit' && acc.id && !acc.archived);
   const cardsNeedingStatementConfig = creditCards
     .filter((card) => !card.cutoffDay || !card.paymentDay)
     .map((card) => ({ id: card.id!, name: card.name, usedCredit: creditUsedMap.get(card.id!) ?? 0 }));

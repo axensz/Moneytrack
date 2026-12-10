@@ -194,6 +194,13 @@ function inferCadence(
     return { isBiweekly: false, typicalPayday, paydays: [typicalPayday] };
   }
 
+  if (paydayOverride !== undefined && Number.isFinite(paydayOverride) && paydayOverride >= 1 && paydayOverride <= 31) {
+    const primary = clampPayday(paydayOverride);
+    const companion = primary <= 15 ? clampPayday(primary + 15) : clampPayday(primary - 15);
+    const paydays = Array.from(new Set([primary, companion])).sort((a, b) => a - b);
+    return { isBiweekly: true, typicalPayday: primary, paydays };
+  }
+
   const [defFirst, defSecond] = SPENDING_PLAN_POLICY.defaultBiweeklyPaydays;
   const paydays = Array.from(
     new Set([clampPayday(median(firstHalfDays) || defFirst), clampPayday(median(secondHalfDays) || defSecond)]),

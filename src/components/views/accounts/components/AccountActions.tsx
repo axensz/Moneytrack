@@ -44,24 +44,24 @@ export const AccountReorderButtons: React.FC<AccountReorderButtonsProps> = ({
 }) => {
   if (!onMoveUp && !onMoveDown) return null;
   return (
-    <div className="flex flex-col flex-shrink-0" role="group" aria-label={`Reordenar ${accountName}`}>
+    <div className="flex items-center -mx-1.5 flex-shrink-0" role="group" aria-label={`Reordenar ${accountName}`}>
       <button
         type="button"
         onClick={onMoveUp}
         disabled={!canMoveUp}
         aria-label={`Mover ${accountName} hacia arriba`}
-        className="flex items-center justify-center h-5 w-6 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mx-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <ChevronUp size={14} aria-hidden="true" />
+        <ChevronUp size={15} aria-hidden="true" />
       </button>
       <button
         type="button"
         onClick={onMoveDown}
         disabled={!canMoveDown}
         aria-label={`Mover ${accountName} hacia abajo`}
-        className="flex items-center justify-center h-5 w-6 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mx-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <ChevronDown size={14} aria-hidden="true" />
+        <ChevronDown size={15} aria-hidden="true" />
       </button>
     </div>
   );

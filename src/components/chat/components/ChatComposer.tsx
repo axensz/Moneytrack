@@ -33,9 +33,10 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       <div className="px-3 sm:px-4 pb-2 flex flex-wrap gap-1.5 shrink-0 animate-in fade-in duration-200">
         {suggestions.map((suggestion) => (
           <button
+            type="button"
             key={suggestion}
             onClick={() => onSelectSuggestion(suggestion)}
-            className="text-xs px-3 py-1.5 rounded-full bg-muted text-primary hover:bg-surface-primary transition-colors border border-border-accent"
+            className="text-xs px-3 py-1.5 rounded-full bg-muted text-primary-on-surface hover:bg-surface-primary transition-colors border border-border-accent"
           >
             {suggestion}
           </button>
@@ -45,14 +46,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
     <div data-assistant-composer className="border-t border-border p-3 shrink-0 bg-card">
       {!configured ? (
-        <p className="text-xs text-center text-gray-500 dark:text-gray-400 py-2">
+        <p className="text-xs text-center text-muted-foreground py-2">
           Agrega tu API key de Gemini en <strong>Ajustes → Asistente IA</strong> para activar el asistente.
           <br />
           <a
             href="https://aistudio.google.com/apikey"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 underline mt-1 inline-block transition-colors"
+            className="text-primary-on-surface hover:opacity-80 underline mt-1 inline-block transition-opacity"
           >
             Obtener API key gratis →
           </a>
@@ -68,12 +69,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             onKeyDown={onKeyDown}
             placeholder="Pregunta sobre tus finanzas..."
             disabled={isLoading}
-            className="flex-1 px-3 py-2.5 text-sm rounded-xl border border-border bg-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 transition-[border-color,box-shadow]"
+            className="flex-1 min-h-11 px-3 py-2.5 text-sm rounded-xl border border-border bg-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 transition-[border-color,box-shadow]"
           />
           <button
+            type="button"
             onClick={onSend}
             disabled={!input.trim() || isLoading}
-            className="p-2.5 rounded-xl bg-primary-solid text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl bg-primary-solid text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             aria-label="Enviar mensaje"
           >
             <Send size={16} />

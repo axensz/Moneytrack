@@ -21,6 +21,7 @@ import { formatCurrency, formatNumberForInput, parseCurrency, unformatNumber } f
 import { showToast } from '../../../utils/toastHelpers';
 import { useBudgetRecommendations } from '../../../hooks/useBudgetRecommendations';
 import { ConfirmDialog } from '../../modals/ConfirmDialog';
+import { BudgetRecommendationsCard } from './BudgetRecommendationsCard';
 
 export interface BudgetDraft {
   category: string;
@@ -39,7 +40,6 @@ interface BudgetsViewProps {
 export const BudgetsView: React.FC<BudgetsViewProps> = ({
   initialDraft,
   onInitialDraftApplied,
-  onOpenFinancialPlan,
 }) => {
   const { budgets, addBudget, updateBudget, deleteBudget, budgetStatuses, budgetStats } = useBudgetsDomain();
   const { categories } = useCategoryDomain();
@@ -61,9 +61,20 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
   );
 
   const budgetAnalysis = useBudgetRecommendations(analysisTransactions, budgets);
+  const visibleRecommendations = useMemo(
+    () => budgetAnalysis?.recommendations.slice(0, 3) ?? [],
+    [budgetAnalysis],
+  );
   const selectedRecommendation = formData.category
     ? budgetAnalysis?.recommendations.find(r => r.category === formData.category)
     : undefined;
+
+  const handleUseRecommendation = (category: string, suggestedLimit: number) => {
+    setBudgetsMinimized(false);
+    setShowForm(true);
+    setFormErrors({});
+    setFormData({ category, monthlyLimit: String(suggestedLimit) });
+  };
 
   const displayAmount = (amount: number) => hideBalances ? '••••••' : formatCurrency(amount);
 
@@ -346,30 +357,15 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
               </div>
             )
           )}
-        </>
-      )}
 
-      {onOpenFinancialPlan && (
-        <div className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <Sparkles size={18} className="text-primary-on-surface" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-foreground">{sectionTitle('financial-plan')}</h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Score, acciones y proyección de ahorro viven en una vista propia.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenFinancialPlan}
-            className="min-h-11 inline-flex items-center justify-center rounded-lg border border-border-accent bg-primary/10 px-4 py-2 text-sm font-medium text-primary-on-surface transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            Abrir plan
-          </button>
-        </div>
+          {!showForm && visibleRecommendations.length > 0 && (
+            <BudgetRecommendationsCard
+              recommendations={visibleRecommendations}
+              displayAmount={displayAmount}
+              onUseRecommendation={handleUseRecommendation}
+            />
+          )}
+        </>
       )}
 
       <ConfirmDialog

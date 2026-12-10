@@ -76,14 +76,15 @@ export function MobileNavigation({
           {MOBILE_MORE_TABS.map(tab => (
             <button
               key={tab.key}
+              type="button"
               role="menuitem"
               onClick={() => {
                 navigate(tab.key);
                 moreButtonRef.current?.focus();
               }}
-              className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+              className={`flex min-h-11 items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                 view === tab.key
-                  ? 'text-primary bg-muted'
+                  ? 'text-primary-on-surface bg-muted'
                   : 'text-foreground hover:bg-muted active:bg-muted'
               }`}
             >
@@ -103,14 +104,15 @@ export function MobileNavigation({
           {MOBILE_PRIMARY_TABS.map(tab => (
             <button
               key={tab.key}
+              type="button"
               id={`tab-${tab.key}-mobile`}
               role="tab"
               aria-selected={view === tab.key}
               aria-controls={`panel-${tab.key}`}
               onClick={() => navigate(tab.key, true)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-w-[56px] rounded-xl transition-[background-color,color,transform] ${
+              className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-w-[56px] min-h-11 rounded-xl transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 view === tab.key
-                  ? 'text-primary bg-muted scale-105'
+                  ? 'text-primary-on-surface bg-muted scale-105'
                   : 'text-muted-foreground active:scale-95 active:bg-muted'
               }`}
             >
@@ -125,13 +127,14 @@ export function MobileNavigation({
 
           <div className="relative">
             <button
+              type="button"
               ref={moreButtonRef}
               onClick={() => setShowMoreMenu(open => !open)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-w-[56px] rounded-xl transition-[background-color,color,transform] ${
+              className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-w-[56px] min-h-11 rounded-xl transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 MOBILE_MORE_KEYS.includes(view)
-                  ? 'text-primary bg-muted scale-105'
+                  ? 'text-primary-on-surface bg-muted scale-105'
                   : showMoreMenu
-                    ? 'text-primary'
+                    ? 'text-primary-on-surface'
                     : 'text-muted-foreground active:scale-95 active:bg-muted'
               }`}
               aria-haspopup="menu"

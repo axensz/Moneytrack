@@ -120,27 +120,30 @@ describe('FinancialPlanView — plan financiero accionable', () => {
     vi.clearAllMocks();
   });
 
-  it('muestra brechas accionables y recomendaciones visibles', () => {
-    render(<FinancialPlanView onUseBudgetSuggestion={mocks.applyBudgetSuggestion} />);
+  it('muestra prioridad arriba y brechas 50/30/20 en Diagnóstico sin duplicar sugerencias de presupuesto ni cobros repetidos', () => {
+    render(<FinancialPlanView />);
 
     expect(screen.getByText('Tu prioridad este mes')).toBeInTheDocument();
+    expect(screen.queryByText('Acciones recomendadas')).not.toBeInTheDocument();
+    expect(screen.queryByText('Usar sugerencia')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /diagnóstico/i }));
     expect(screen.getByText(/Faltan .*50\.000.* para llegar/)).toBeInTheDocument();
     expect(screen.getByText(/Te pasas por .*100\.000/)).toBeInTheDocument();
-    expect(screen.getByText('Acciones recomendadas')).toBeInTheDocument();
-    expect(screen.getAllByText('Usar sugerencia').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Cobros repetidos detectados')).not.toBeInTheDocument();
   });
 
-  it('permite colapsar el plan financiero', () => {
+  it('permite colapsar el plan financiero y navegar por pestañas internas', () => {
     render(<FinancialPlanView />);
 
     const planToggle = screen.getByRole('button', { name: /plan financiero/i });
     expect(planToggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('Distribución mensual')).toBeInTheDocument();
+    expect(screen.getByRole('tablist', { name: /secciones del plan financiero/i })).toBeInTheDocument();
 
     fireEvent.click(planToggle);
 
     expect(planToggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText('Distribución mensual')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist', { name: /secciones del plan financiero/i })).not.toBeInTheDocument();
   });
 
   it('nombra el cierre del plan y formatea meses de fondo en formato local', () => {
@@ -155,16 +158,15 @@ describe('FinancialPlanView — plan financiero accionable', () => {
     render(<FinancialPlanView />);
 
     expect(screen.getByRole('button', { name: 'Cerrar plan' })).toHaveAttribute('aria-label', 'Cerrar plan');
+    fireEvent.click(screen.getByRole('tab', { name: /proyección/i }));
     expect(screen.getByText(/1\.176\.470,5/)).toBeInTheDocument();
   });
 
-  it('envía una sugerencia de presupuesto sin abrir formularios propios del plan', () => {
-    render(<FinancialPlanView onUseBudgetSuggestion={mocks.applyBudgetSuggestion} />);
+  it('delega las sugerencias de presupuesto a Presupuestos sin abrir formularios propios en el plan', () => {
+    render(<FinancialPlanView />);
 
-    fireEvent.click(screen.getAllByText('Usar sugerencia')[0]);
-
-    expect(mocks.applyBudgetSuggestion).toHaveBeenCalledWith('Alimentación', 500_000);
     expect(screen.queryByText('Nuevo presupuesto')).not.toBeInTheDocument();
+    expect(screen.queryByText('Presupuestos sugeridos')).not.toBeInTheDocument();
   });
 
   it('permite editar el sueldo sin reiniciar el plan', async () => {
@@ -234,6 +236,10 @@ describe('FinancialPlanView — plan financiero accionable', () => {
 
     render(<FinancialPlanView />);
 
+    expect(screen.queryByText(/100\.000/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/50\.000/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /diagnóstico/i }));
     expect(screen.getByText(/Te pasas por .*••••••/)).toBeInTheDocument();
     expect(screen.getByText(/Faltan .*••••••.* para llegar/)).toBeInTheDocument();
     expect(screen.queryByText(/100\.000/)).not.toBeInTheDocument();
@@ -362,6 +368,44 @@ describe('FinancialPlanView — plan financiero accionable', () => {
       payday: 26,
     });
   });
+
+  it('soporta navegación por teclado entre pestañas internas y salta desde riesgo de liquidez a Diagnóstico', () => {
+    mocks.accounts = [{
+      id: 'acc-1',
+      name: 'Bancolombia',
+      type: 'savings',
+      isDefault: true,
+      initialBalance: 50_000,
+    }];
+    mocks.recurringPayments = [{
+      id: 'rp-rent',
+      name: 'Arriendo',
+      amount: 300_000,
+      category: 'Vivienda',
+      accountId: 'acc-1',
+      dueDay: 20,
+      frequency: 'monthly',
+      isActive: true,
+      createdAt: new Date('2026-01-01'),
+    }];
+
+    render(<FinancialPlanView />);
+
+    const monthTab = screen.getByRole('tab', { name: /plan del mes/i });
+    const diagnosticsTab = screen.getByRole('tab', { name: /diagnóstico/i });
+    const projectionTab = screen.getByRole('tab', { name: /proyección/i });
+
+    expect(monthTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent(/Liquidez en Bancolombia/i);
+
+    fireEvent.click(within(screen.getByRole('alert')).getByRole('button', { name: /ver/i }));
+    expect(diagnosticsTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Inteligencia por cuenta')).toBeInTheDocument();
+
+    fireEvent.keyDown(diagnosticsTab, { key: 'ArrowRight' });
+    expect(projectionTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Proyección de ahorro')).toBeInTheDocument();
+  });
 });
 
 describe('BudgetsView — responsabilidad de presupuestos', () => {
@@ -369,6 +413,8 @@ describe('BudgetsView — responsabilidad de presupuestos', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-07-15T12:00:00'));
     mocks.hideBalances = false;
+    mocks.budgets = [];
+    mocks.budgetStatuses = [];
     mocks.recurringPayments = [];
     mocks.transactions = [
       tx({ type: 'income', amount: 1_000_000, category: 'Salario' }),
@@ -385,14 +431,14 @@ describe('BudgetsView — responsabilidad de presupuestos', () => {
   it('no renderiza el plan financiero por defecto', () => {
     render(<BudgetsView />);
 
-    expect(screen.getByRole('button', { name: /presupuestos/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^presupuestos$/i })).toBeInTheDocument();
     expect(screen.queryByText('Plan financiero')).not.toBeInTheDocument();
   });
 
   it('permite colapsar presupuestos y reabrirlos desde nuevo', () => {
     render(<BudgetsView />);
 
-    const budgetsToggle = screen.getByRole('button', { name: /presupuestos/i });
+    const budgetsToggle = screen.getByRole('button', { name: /^presupuestos$/i });
     expect(budgetsToggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('No hay presupuestos configurados')).toBeInTheDocument();
 
@@ -495,12 +541,29 @@ describe('BudgetsView — responsabilidad de presupuestos', () => {
     });
   });
 
-  it('puede mostrar una entrada liviana hacia el plan sin calcularlo dentro de presupuestos', () => {
+  it('muestra presupuestos sugeridos colapsables en Presupuestos y prellena el formulario al pulsar Usar sugerencia', () => {
+    render(<BudgetsView />);
+
+    const suggestionsToggle = screen.getByRole('button', { name: /presupuestos sugeridos/i });
+    expect(suggestionsToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: 'Usar sugerencia' })).not.toBeInTheDocument();
+
+    fireEvent.click(suggestionsToggle);
+    expect(suggestionsToggle).toHaveAttribute('aria-expanded', 'true');
+
+    const suggestionButtons = screen.getAllByRole('button', { name: 'Usar sugerencia' });
+    expect(suggestionButtons[0].className).toContain('min-h-11');
+
+    fireEvent.click(suggestionButtons[0]);
+
+    expect(screen.getByText('Nuevo presupuesto')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Alimentación')).toBeInTheDocument();
+  });
+
+  it('no muestra el banner inferior de Plan financiero dentro de presupuestos', () => {
     render(<BudgetsView onOpenFinancialPlan={mocks.openPlan} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /abrir plan/i }));
-
-    expect(mocks.openPlan).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('Distribución mensual')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /abrir plan/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/viven en una vista propia/i)).not.toBeInTheDocument();
   });
 });

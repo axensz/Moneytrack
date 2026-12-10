@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useTransactionDomain, useAccountDomain, useFormatCurrency } from '../../../hooks/useFinanceSelectors';
+import { useTransactionDomain, useAccountDomain, useDebtsDomain, useFormatCurrency } from '../../../hooks/useFinanceSelectors';
 import { useUIPreferences } from '../../../contexts/UIPreferencesContext';
 import { CashFlowChart } from './components/CashFlowChart';
 import { MonthlyComparisonChart } from './components/MonthlyComparisonChart';
@@ -13,6 +13,15 @@ import { PeriodSummaryCard } from './components/PeriodSummaryCard';
 import { useCreditCardInterests } from './hooks/useCreditCardInterests';
 import { useStatsData } from './hooks/useStatsData';
 import { sectionTitle } from '../../../config/ui';
+import { APP_CONFIG } from '../../../config/constants';
+
+// Intereses: siempre 2 decimales para que las cifras de la tarjeta se alineen y se lean igual.
+const preciseCurrency = new Intl.NumberFormat(APP_CONFIG.locale, {
+  style: 'currency',
+  currency: APP_CONFIG.currency,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 interface StatsViewProps {
   onGoToTransactions: () => void;
@@ -31,6 +40,7 @@ interface StatsViewProps {
 export const StatsView: React.FC<StatsViewProps> = ({ onGoToTransactions }) => {
   const { balanceTransactions } = useTransactionDomain();
   const { accounts } = useAccountDomain();
+  const { debts } = useDebtsDomain();
   const formatCurrency = useFormatCurrency();
   const { hideBalances } = useUIPreferences();
   // El provider ya mantiene el historial completo para saldos. Reutilizarlo evita
@@ -38,11 +48,12 @@ export const StatsView: React.FC<StatsViewProps> = ({ onGoToTransactions }) => {
   const allTransactions = balanceTransactions;
   // Custom hooks para procesamiento de datos
   const { monthlyData, yearlyData, categoryData } = useStatsData(allTransactions);
-  const { creditCardInterests, totals } = useCreditCardInterests(accounts, allTransactions);
+  const { creditCardInterests, totals } = useCreditCardInterests(accounts, allTransactions, debts);
   const hasTransactions = allTransactions.length > 0;
 
   // Wrapper para formatCurrency que respeta hideBalances
   const displayAmount = (amount: number) => hideBalances ? '••••••' : formatCurrency(amount);
+  const displayPreciseAmount = (amount: number) => hideBalances ? '••••••' : preciseCurrency.format(amount);
 
   return (
     <div className="space-y-6 pb-16 lg:pb-0 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -95,7 +106,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ onGoToTransactions }) => {
       <CreditCardInterestsCard
         creditCardInterests={creditCardInterests}
         totals={totals}
-        formatCurrency={displayAmount}
+        formatCurrency={displayPreciseAmount}
       />
 
       {/* Fila 5: Consulta por periodo personalizado */}

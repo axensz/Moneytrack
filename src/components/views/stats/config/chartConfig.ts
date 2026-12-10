@@ -5,15 +5,16 @@
 
 // Rampa violeta (la marca) para las porciones del pastel. Saltos de luminancia
 // perceptibles entre pasos para que las categorías se distingan; el último tono
-// (gris muted) queda reservado por convención para la categoría agregada "Otros".
-// Solo se usan los primeros 5 + "Otros" (ver MAX_PIE_SLICES en CategoryPieChart).
+// (gris muted) queda reservado para la categoría agregada "Otras categorías".
+// Se usan hasta 6 porciones + el gris (ver MAX_PIE_SLICES en CategoryPieChart).
 export const CHART_COLORS = [
+  '#5b21b6', // violet-800
   '#6d28d9', // violet-700
   '#8b5cf6', // violet-500
   '#a78bfa', // violet-400
   '#c4b5fd', // violet-300
   '#ddd6fe', // violet-200
-  '#9ca3af', // gris muted → "Otros"
+  '#9ca3af', // gris muted → "Otras categorías"
 ] as const;
 
 // Colores semánticos por ESTADO. Se referencian como CSS vars para adaptarse a

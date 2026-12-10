@@ -93,7 +93,7 @@ export function useCreditCardStatement(
 ): CreditCardStatement[] {
   return useMemo(() => {
     const creditAccounts = accounts.filter(
-      a => a.type === 'credit' && a.cutoffDay && a.paymentDay
+      a => a.type === 'credit' && !a.archived && a.cutoffDay && a.paymentDay
     );
 
     return creditAccounts.map(account => {

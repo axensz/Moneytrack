@@ -103,35 +103,38 @@ export const MarkPaidModal: React.FC<MarkPaidModalProps> = ({
           {/* Volver al paso de elección desde registrar/vincular */}
           {mode !== 'choose' && (
             <button
+              type="button"
               onClick={() => setMode('choose')}
-              className="flex items-center gap-1 -mt-1 mb-2 text-sm text-muted-foreground hover:text-foreground rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center gap-1 -mt-1 mb-2 px-1 text-sm text-muted-foreground hover:text-foreground rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <ChevronLeft size={18} />
+              <ChevronLeft size={18} aria-hidden="true" />
               Volver
             </button>
           )}
 
           {/* ── Elegir acción ── */}
           {mode === 'choose' && (
-            <div className="mt-5 space-y-3">
+            <div className="mt-2 space-y-3">
               <button
+                type="button"
                 onClick={() => setMode('register')}
                 className="w-full flex items-center gap-3 p-4 rounded-xl border-2 border-border-accent bg-primary/5 hover:border-primary transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <PlusCircle size={22} className="text-primary flex-shrink-0" />
+                <PlusCircle size={22} className="text-primary-on-surface flex-shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block font-semibold text-gray-900 dark:text-gray-100">Registrar pago ahora</span>
+                  <span className="block font-semibold text-foreground">Registrar pago ahora</span>
                   <span className="block text-sm text-muted-foreground">Crea el gasto y lo marca pagado este ciclo</span>
                 </span>
               </button>
 
               <button
+                type="button"
                 onClick={() => setMode('link')}
                 className="w-full flex items-center gap-3 p-4 rounded-xl border-2 border-border hover:border-border-accent transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Link2 size={22} className="text-muted-foreground flex-shrink-0" />
+                <Link2 size={22} className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block font-semibold text-gray-900 dark:text-gray-100">Vincular transacción existente</span>
+                  <span className="block font-semibold text-foreground">Vincular transacción existente</span>
                   <span className="block text-sm text-muted-foreground">Ya lo pagaste: elige el gasto y se enlaza a este ciclo</span>
                 </span>
               </button>
@@ -164,6 +167,7 @@ export const MarkPaidModal: React.FC<MarkPaidModalProps> = ({
                     )}
                   </div>
                   <button
+                    type="button"
                     onClick={() => run(() => onRegister(payment, accountId), 'Pago registrado')}
                     disabled={busy || !accountId}
                     className={`btn-submit w-full ${busy || !accountId ? 'opacity-70 cursor-not-allowed' : ''}`}
@@ -187,12 +191,13 @@ export const MarkPaidModal: React.FC<MarkPaidModalProps> = ({
                   {candidates.map((t) => (
                     <button
                       key={t.id}
+                      type="button"
                       onClick={() => run(() => onLinkExisting(payment, t.id!), 'Transacción vinculada')}
                       disabled={busy}
-                      className="w-full flex items-center justify-between gap-3 p-3 rounded-lg border border-border hover:border-border-accent hover:bg-primary/5 transition-colors text-left disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="w-full min-h-11 flex items-center justify-between gap-3 p-3 rounded-lg border border-border hover:border-border-accent hover:bg-primary/5 transition-colors text-left disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <span className="min-w-0">
-                        <span className="block font-medium text-gray-900 dark:text-gray-100 truncate">
+                        <span className="block font-medium text-foreground truncate">
                           {t.description || t.category}
                         </span>
                         <span className="block text-xs text-muted-foreground">
@@ -204,7 +209,7 @@ export const MarkPaidModal: React.FC<MarkPaidModalProps> = ({
                           </span>
                         )}
                       </span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100 flex-shrink-0">
+                      <span className="font-semibold font-mono tabular-nums text-foreground flex-shrink-0">
                         {formatCurrency(t.amount)}
                       </span>
                     </button>

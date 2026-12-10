@@ -119,7 +119,7 @@ export function useGlobalStats(
     // ✅ 3. CALCULAR GASTOS PENDIENTES (deuda de tarjetas de crédito)
     // Usa la API viva de cupo utilizado (estrategia de TC).
     const pendingExpenses = accounts
-      .filter(acc => acc.type === 'credit')
+      .filter(acc => acc.type === 'credit' && !acc.archived)
       .reduce(
         (sum, account) => sum + getCreditCardUsedCredit(account, transactions),
         0

@@ -274,6 +274,8 @@ export const DebtCard: React.FC<DebtCardProps> = React.memo(({
             </button>
           </div>
           <PaymentScheduleFields
+            debt={debt}
+            formatCurrency={formatCurrency}
             value={paymentScheduleForm}
             onChange={setPaymentScheduleForm}
           />

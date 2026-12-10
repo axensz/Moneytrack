@@ -5,6 +5,7 @@ import { Sparkles, Loader2, RefreshCw } from 'lucide-react';
 import type { FinancialPlan, PlanConfig } from '../../../../hooks/useFinancialPlan';
 import { getFinancialAdvice } from '../../../../lib/geminiPlan';
 import { useGeminiKey } from '../../../../contexts/GeminiKeyContext';
+import { renderMarkdown } from '../../../chat/components/ChatMarkdown';
 
 interface Props {
   plan: FinancialPlan;
@@ -35,35 +36,64 @@ export const FinancialPlanAI: React.FC<Props> = ({ plan, config }) => {
 
   if (!advice && !loading) {
     return (
-      <div className="card">
-        <button onClick={fetchAdvice} className="w-full flex items-center justify-center gap-2 py-3 text-sm font-medium text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-xl transition-colors">
-          <Sparkles size={16} />
-          Obtener consejos personalizados con IA
+      <section className="card h-full flex flex-col justify-between" aria-labelledby="plan-ai-cta-title">
+        <div className="flex items-start gap-3 mb-4">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+            <Sparkles size={15} className="text-primary-on-surface" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 id="plan-ai-cta-title" className="text-sm font-bold text-foreground">
+              Análisis con IA
+            </h3>
+            <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+              Genera un resumen personalizado con ajustes concretos para tu mes.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={fetchAdvice}
+          className="min-h-11 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2.5 text-sm font-semibold text-primary-on-surface hover:bg-primary/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Sparkles size={15} aria-hidden="true" />
+          <span>Obtener consejos personalizados con IA</span>
         </button>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="card">
-      <div className="flex items-center justify-between mb-3">
+    <section className="card h-full flex flex-col" aria-labelledby="plan-ai-title">
+      <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <Sparkles size={16} className="text-purple-500" />
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Consejos IA</h3>
+          <Sparkles size={16} className="text-primary-on-surface" aria-hidden="true" />
+          <h3 id="plan-ai-title" className="text-sm font-bold text-foreground">
+            Consejos IA
+          </h3>
         </div>
-        <button onClick={fetchAdvice} disabled={loading} className="p-1.5 text-muted-foreground hover:text-purple-600 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors disabled:opacity-50">
-          {loading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+        <button
+          type="button"
+          onClick={fetchAdvice}
+          disabled={loading}
+          aria-label="Actualizar consejos IA"
+          title="Actualizar consejos IA"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center text-muted-foreground hover:text-primary-on-surface rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {loading
+            ? <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+            : <RefreshCw size={15} aria-hidden="true" />}
         </button>
       </div>
       {loading ? (
         <div className="flex items-center gap-2 py-4 justify-center text-sm text-muted-foreground">
-          <Loader2 size={16} className="animate-spin" /> Analizando tus finanzas...
+          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+          <span>Analizando tus finanzas…</span>
         </div>
       ) : (
-        <div className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed">
-          {advice}
+        <div className="space-y-1.5 text-sm text-foreground/90 leading-relaxed max-w-[65ch] [&_ol]:space-y-2.5 [&_ol]:mt-2.5 [&_ul]:space-y-2 [&_ul]:mt-2 [&_strong]:text-foreground">
+          {renderMarkdown(advice ?? '')}
         </div>
       )}
-    </div>
+    </section>
   );
 };

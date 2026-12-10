@@ -214,3 +214,4 @@ scripts/ingest-ejemplo.json
 # ESLint cache
 .eslintcache
 
+scripts/.backup-recategorize-*.json

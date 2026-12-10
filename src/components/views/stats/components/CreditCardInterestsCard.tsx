@@ -158,7 +158,10 @@ const InterestsTable: React.FC<InterestsTableProps> = ({
       WebkitMaskImage: 'linear-gradient(to right, #000 calc(100% - 16px), transparent)',
     }}
   >
-    <table className="w-full text-sm">
+    {/* app/globals.css fuerza `table { display: block }`, lo que hace que la tabla
+        se encoja al contenido; display: table restaura el ancho completo. El
+        contenedor ya gestiona el scroll horizontal. */}
+    <table className="w-full text-sm" style={{ display: 'table' }}>
       <thead>
         <tr className="border-b border-gray-200 dark:border-gray-700">
           <th scope="col" className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">

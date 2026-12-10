@@ -24,7 +24,7 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
             isOpen={isOpen}
             onClose={onClose}
             title={UI_TEXT.titles.notificationSettings}
-            titleIcon={<Bell className="w-5 h-5 text-primary" />}
+            titleIcon={<Bell className="w-5 h-5 text-primary-on-surface" />}
             maxWidth="max-w-3xl"
         >
             <NotificationPreferences onSave={onClose} onRequestSignIn={onRequestSignIn} />

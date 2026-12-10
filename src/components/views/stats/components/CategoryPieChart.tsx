@@ -97,9 +97,9 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
                     style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
                     aria-hidden="true"
                   />
-                  <span className="text-gray-600 dark:text-gray-400">{item.name}</span>
+                  <span className="text-muted-foreground">{item.name}</span>
                 </div>
-                <span className="font-medium text-gray-900 dark:text-gray-100">
+                <span className="font-medium font-mono tabular-nums text-foreground">
                   {formatCurrency(item.value)}
                 </span>
               </li>
@@ -133,7 +133,7 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
 };
 
 const EmptyState: React.FC = () => (
-  <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+  <div className="text-center py-12 text-muted-foreground">
     <PieChartIcon size={48} className="mx-auto mb-3 opacity-30" aria-hidden="true" />
     <p className="text-sm">No hay datos de gastos</p>
   </div>

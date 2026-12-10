@@ -245,57 +245,72 @@ export const DebtsView: React.FC = () => {
 
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div className="space-y-6 pb-16 lg:pb-0 animate-in fade-in slide-in-from-bottom-2 duration-500">
       {/* Header con descripción */}
       <div className="card">
-        <div className="mb-6">
-          <h2 id="view-heading-debts" tabIndex={-1} className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {sectionTitle('debts')}
-          </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Controla el dinero que prestas y debes
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 id="view-heading-debts" tabIndex={-1} className="text-xl font-bold text-foreground">
+              {sectionTitle('debts')}
+            </h2>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Controla el dinero que prestas y debes
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleToggleNewDebtForm}
+            className="btn-primary w-full sm:w-auto text-sm"
+            aria-label="Nuevo préstamo"
+          >
+            <NewIcon size={18} aria-hidden="true" />
+            <span>{UI_TEXT.actions.new} préstamo</span>
+          </button>
         </div>
 
-        {/* Stats Cards - planas y neutras (color = estado, no decoración) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <ArrowUpRight className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Me deben</span>
+        {/* Stats - tira plana sin tarjetas anidadas (color = estado, no decoración) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <ArrowUpRight className="text-muted-foreground shrink-0" size={16} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Me deben</span>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">{displayAmount(debtStats.totalLent)}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              {debtStats.activeLentCount} activo{debtStats.activeLentCount !== 1 ? 's' : ''}
-            </p>
+            <div>
+              <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-foreground break-words">{displayAmount(debtStats.totalLent)}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {debtStats.activeLentCount} activo{debtStats.activeLentCount !== 1 ? 's' : ''}
+              </p>
+            </div>
           </div>
 
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <ArrowDownLeft className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Debo</span>
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <ArrowDownLeft className="text-muted-foreground shrink-0" size={16} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Debo</span>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">{displayAmount(debtStats.totalBorrowed)}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              {debtStats.activeBorrowedCount} activo{debtStats.activeBorrowedCount !== 1 ? 's' : ''}
-            </p>
+            <div>
+              <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-foreground break-words">{displayAmount(debtStats.totalBorrowed)}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {debtStats.activeBorrowedCount} activo{debtStats.activeBorrowedCount !== 1 ? 's' : ''}
+              </p>
+            </div>
           </div>
 
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle2 className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Saldados</span>
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <CheckCircle2 className="text-muted-foreground shrink-0" size={16} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Saldados</span>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">{debtStats.settledCount}</p>
+            <p className="text-base sm:text-xl font-bold font-mono tabular-nums text-foreground">{debtStats.settledCount}</p>
           </div>
 
-          <div className="card-stat">
-            <div className="flex items-center gap-2 mb-2">
-              <Users className="text-gray-500 dark:text-gray-400" size={18} />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Balance neto</span>
+          <div className="rounded-xl bg-muted/50 p-3 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <Users className="text-muted-foreground shrink-0" size={16} aria-hidden="true" />
+              <span className="text-xs font-medium text-muted-foreground">Balance neto</span>
             </div>
             {/* Único color por estado real: positivo = a tu favor, negativo = en contra */}
-            <p className={`text-xl sm:text-2xl font-bold ${debtStats.totalLent - debtStats.totalBorrowed >= 0 ? 'text-success' : 'text-destructive'}`}>
+            <p className={`text-base sm:text-xl font-bold font-mono tabular-nums break-words ${debtStats.totalLent - debtStats.totalBorrowed >= 0 ? 'text-success' : 'text-destructive'}`}>
               {displayAmount(debtStats.totalLent - debtStats.totalBorrowed)}
             </p>
           </div>
@@ -304,20 +319,9 @@ export const DebtsView: React.FC = () => {
 
       {/* Main Card */}
       <div className="card">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Gestionar préstamos
-          </h3>
-          <button
-            type="button"
-            onClick={handleToggleNewDebtForm}
-            className="btn-primary text-sm"
-          >
-            <NewIcon size={18} />
-            <span className="hidden sm:inline">{UI_TEXT.actions.new}</span>
-          </button>
-        </div>
+        <h3 className="text-base font-semibold text-foreground mb-4">
+          Gestionar préstamos
+        </h3>
 
         {/* Form */}
         {showForm && (
@@ -338,8 +342,8 @@ export const DebtsView: React.FC = () => {
         {/* Active Debts - Lent */}
         {lentDebts.length > 0 && (
           <div className="mb-4">
-            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1.5">
-              <ArrowUpRight size={14} className="text-gray-400 dark:text-gray-500" />
+            <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
+              <ArrowUpRight size={14} className="text-muted-foreground" aria-hidden="true" />
               Me deben ({lentDebts.length})
             </h4>
             <div className="space-y-2">
@@ -377,8 +381,8 @@ export const DebtsView: React.FC = () => {
         {/* Active Debts - Borrowed */}
         {borrowedDebts.length > 0 && (
           <div className="mb-4">
-            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1.5">
-              <ArrowDownLeft size={14} className="text-gray-400 dark:text-gray-500" />
+            <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
+              <ArrowDownLeft size={14} className="text-muted-foreground" aria-hidden="true" />
               Debo ({borrowedDebts.length})
             </h4>
             <div className="space-y-2">
@@ -415,9 +419,9 @@ export const DebtsView: React.FC = () => {
 
         {/* Empty state */}
         {activeDebts.length === 0 && !showForm && (
-          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-            <HandCoins size={40} className="mx-auto mb-3 opacity-30" />
-            <p className="text-sm">No hay préstamos activos</p>
+          <div className="text-center py-8 text-muted-foreground">
+            <HandCoins size={40} className="mx-auto mb-3 opacity-30" aria-hidden="true" />
+            <p className="text-sm font-medium text-foreground">No hay préstamos activos</p>
             <p className="text-xs mt-1">Registra un préstamo para empezar a rastrear</p>
           </div>
         )}
@@ -426,8 +430,9 @@ export const DebtsView: React.FC = () => {
         {settledDebts.length > 0 && (
           <div className="mt-4">
             <button
+              type="button"
               onClick={() => setShowSettled(!showSettled)}
-              className="min-h-11 rounded-lg px-2 text-sm text-gray-500 hover:bg-muted hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              className="min-h-11 rounded-lg px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-expanded={showSettled}
             >
               {showSettled ? 'Ocultar' : 'Mostrar'} saldados ({settledDebts.length})
@@ -435,12 +440,12 @@ export const DebtsView: React.FC = () => {
             {showSettled && (
               <div className="mt-2 space-y-2">
                 {settledDebts.map(debt => (
-                  <div key={debt.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                  <div key={debt.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                     <div className="min-w-0">
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300 line-through">
+                      <span className="text-sm font-medium text-foreground line-through">
                         {debt.personName}
                       </span>
-                      <span className="text-xs text-muted-foreground ml-2">{displayAmount(debt.originalAmount)}</span>
+                      <span className="text-xs font-mono tabular-nums text-muted-foreground ml-2">{displayAmount(debt.originalAmount)}</span>
                       {debt.forgivenReason && (
                         <span className="text-xs text-warning ml-2">
                           Condonada · {FORGIVEN_LABELS[debt.forgivenReason]}
@@ -458,7 +463,7 @@ export const DebtsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setDebtToReassign(debt)}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-purple-900/30"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-primary-on-surface hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         aria-label={`Cambiar cuenta del ${debt.type === 'lent' ? 'préstamo' : 'deuda'} saldado de ${debt.personName}`}
                         title="Cambiar cuenta"
                       >
@@ -513,7 +518,7 @@ export const DebtsView: React.FC = () => {
         message={debtToDelete && (
           <>
             ¿Estás seguro de eliminar{' '}
-            <span className="font-semibold text-gray-900 dark:text-white">
+            <span className="font-semibold text-foreground">
               {debtToDelete.type === 'lent' ? 'el préstamo a' : 'la deuda con'}{' '}
               {debtToDelete.personName}
             </span>

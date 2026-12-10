@@ -119,4 +119,3 @@ export const StatsView: React.FC<StatsViewProps> = ({ onGoToTransactions }) => {
     </div>
   );
 };
-

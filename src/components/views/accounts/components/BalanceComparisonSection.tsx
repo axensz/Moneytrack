@@ -62,7 +62,7 @@ export const BalanceComparisonSection: React.FC<BalanceComparisonSectionProps> =
       {/* Saldo real */}
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">Saldo real</span>
-        <span className="text-xs font-medium text-foreground">
+        <span className="text-xs font-mono font-medium tabular-nums text-foreground">
           {hideBalances ? mask : formatCurrency(usedCredit)}
         </span>
       </div>
@@ -70,7 +70,7 @@ export const BalanceComparisonSection: React.FC<BalanceComparisonSectionProps> =
       {/* Proyectado */}
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{label}</span>
-        <span className="text-xs font-medium text-foreground">
+        <span className="text-xs font-mono font-medium tabular-nums text-foreground">
           {hideBalances ? mask : formatCurrency(effectiveProjected)}
         </span>
       </div>
@@ -79,7 +79,7 @@ export const BalanceComparisonSection: React.FC<BalanceComparisonSectionProps> =
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{differenceLabel}</span>
         <span
-          className={`text-xs font-medium ${
+          className={`text-xs font-mono font-medium tabular-nums ${
             hasUnrecorded
               ? 'text-warning'
               : 'text-foreground'

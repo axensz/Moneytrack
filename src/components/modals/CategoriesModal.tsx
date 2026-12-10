@@ -100,7 +100,7 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title="Categorías y personas"
-      titleIcon={<Tag size={24} className="text-primary" />}
+      titleIcon={<Tag size={24} className="text-primary-on-surface" />}
       maxWidth="max-w-2xl"
     >
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 max-h-[calc(90vh-80px)] overflow-y-auto">
@@ -110,8 +110,9 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
             Administra tus categorías de ingresos y gastos.
           </p>
           <button
+            type="button"
             onClick={() => setShowForm(!showForm)}
-            className="btn-primary text-sm shrink-0"
+            className="btn-primary min-h-11 text-sm shrink-0"
             aria-expanded={showForm}
           >
             <Plus size={16} />
@@ -159,15 +160,16 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
               />
             </div>
             <div className="flex gap-2">
-              <button onClick={handleSubmit} disabled={submitting} className="btn-submit text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="button" onClick={handleSubmit} disabled={submitting} className="btn-submit min-h-11 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
                 Crear
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setShowForm(false);
                   setNewCategory({ type: 'expense', name: '' });
                 }}
-                className="btn-cancel text-sm"
+                className="btn-cancel min-h-11 text-sm"
               >
                 Cancelar
               </button>
@@ -179,7 +181,7 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           {/* Gastos */}
           <div>
-            <h5 className="flex items-center gap-2 text-sm font-semibold mb-3 text-foreground">
+            <h5 className="flex items-center gap-2 text-sm font-semibold tabular-nums mb-3 text-foreground">
               <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
               Gastos ({categories.expense.length})
             </h5>
@@ -204,7 +206,7 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
 
           {/* Ingresos */}
           <div>
-            <h5 className="flex items-center gap-2 text-sm font-semibold mb-3 text-foreground">
+            <h5 className="flex items-center gap-2 text-sm font-semibold tabular-nums mb-3 text-foreground">
               <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
               Ingresos ({categories.income.length})
             </h5>
@@ -231,8 +233,8 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
         <div className="border-t border-border pt-4 sm:pt-5 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h5 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <UserRound size={16} className="text-primary" aria-hidden="true" />
+              <h5 className="flex items-center gap-2 text-sm font-semibold tabular-nums text-foreground">
+                <UserRound size={16} className="text-primary-on-surface" aria-hidden="true" />
                 Personas / Beneficiarios ({beneficiaries.length})
               </h5>
               <p className="text-xs text-muted-foreground mt-1">
@@ -240,8 +242,9 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setShowBeneficiaryForm(!showBeneficiaryForm)}
-              className="btn-primary text-sm shrink-0"
+              className="btn-primary min-h-11 text-sm shrink-0"
               aria-expanded={showBeneficiaryForm}
             >
               <Plus size={16} />
@@ -267,15 +270,16 @@ export const CategoriesModal: React.FC<CategoriesModalProps> = ({
                 />
               </div>
               <div className="flex gap-2">
-                <button onClick={handleBeneficiarySubmit} disabled={submittingBeneficiary} className="btn-submit text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                <button type="button" onClick={handleBeneficiarySubmit} disabled={submittingBeneficiary} className="btn-submit min-h-11 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
                   Crear
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowBeneficiaryForm(false);
                     setNewBeneficiary('');
                   }}
-                  className="btn-cancel text-sm"
+                  className="btn-cancel min-h-11 text-sm"
                 >
                   Cancelar
                 </button>
@@ -329,8 +333,9 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
         // Se revela en hover/foco (puntero fino) y queda siempre visible en
         // pantallas táctiles (pointer-coarse) para no romper la a11y.
         <button
+          type="button"
           onClick={onDelete}
-          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary group-hover:opacity-100 pointer-coarse:opacity-100"
           aria-label={`Eliminar categoría ${name}`}
         >
           <X size={14} />
@@ -356,8 +361,9 @@ const BeneficiaryItem: React.FC<BeneficiaryItemProps> = ({
     <span className="flex-1 truncate text-sm text-foreground">{name}</span>
     {!isProtected && (
       <button
+        type="button"
         onClick={onDelete}
-        className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+        className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary group-hover:opacity-100 pointer-coarse:opacity-100"
         aria-label={`Eliminar persona ${name}`}
       >
         <X size={14} />

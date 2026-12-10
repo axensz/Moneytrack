@@ -22,7 +22,7 @@ const STATUS_META: Record<CycleStatus, { label: string; cls: string }> = {
   paid: { label: 'Pagado', cls: 'bg-success-muted text-success' },
   partial: { label: 'Parcial', cls: 'bg-warning-muted text-warning' },
   pending: { label: 'Pendiente', cls: 'bg-destructive-muted text-destructive' },
-  projected: { label: 'Proyectado', cls: 'bg-primary/10 text-primary' },
+  projected: { label: 'Proyectado', cls: 'bg-primary/10 text-primary-on-surface' },
 };
 
 export function CardStatementsModal({
@@ -61,7 +61,7 @@ export function CardStatementsModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Extractos de tarjetas"
-      titleIcon={<Receipt size={20} className="text-primary" />}
+      titleIcon={<Receipt size={20} className="text-primary-on-surface" />}
       maxWidth="max-w-lg"
     >
       {cardOptions.length > 1 && (
@@ -81,7 +81,7 @@ export function CardStatementsModal({
               <p className="font-medium text-foreground">Hay tarjetas sin día de corte o de pago.</p>
               <ul className="space-y-0.5 text-xs text-muted-foreground">
                 {cardsNeedingStatementConfig.map(card => (
-                  <li key={card.id}>
+                  <li key={card.id} className="tabular-nums">
                     {card.name}
                     {card.usedCredit > 0 ? ` · deuda real ${formatCurrency(card.usedCredit)}` : ''}
                   </li>
@@ -124,7 +124,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+      className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
         active
           ? 'bg-primary-solid text-primary-foreground'
           : 'bg-muted text-muted-foreground hover:bg-border'
@@ -153,18 +153,18 @@ function MonthPaymentRow({ group, formatCurrency, usedCreditByCard }: { group: M
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+        className="flex min-h-11 w-full items-center justify-between gap-3 p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
       >
-        <span className="flex items-center gap-2">
-          {open ? <ChevronUp size={16} className="text-muted-foreground" /> : <ChevronDown size={16} className="text-muted-foreground" />}
-          <span className="font-semibold capitalize text-foreground">{group.label}</span>
+        <span className="flex items-center gap-2 min-w-0">
+          {open ? <ChevronUp size={16} className="shrink-0 text-muted-foreground" /> : <ChevronDown size={16} className="shrink-0 text-muted-foreground" />}
+          <span className="inline-block font-semibold first-letter:uppercase text-foreground">{group.label}</span>
           {highlighted && (
-            <span className="rounded-full bg-primary-solid px-2 py-0.5 text-xs font-medium text-primary-foreground">
+            <span className="shrink-0 rounded-full bg-primary-solid px-2 py-0.5 text-xs font-medium text-primary-foreground">
               {group.hasActiveCycle ? 'Ciclo actual' : 'Este mes'}
             </span>
           )}
         </span>
-        <span className="font-bold text-foreground">{show(group.remaining)}</span>
+        <span className="shrink-0 font-mono font-bold tabular-nums text-foreground">{show(group.remaining)}</span>
       </button>
 
       {open && (
@@ -204,7 +204,7 @@ function CardRow({ card, show, usedCredit, formatCurrency, hideBalances }: {
           <span className="font-medium text-foreground">{card.cardName}</span>
           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${meta.cls}`}>{meta.label}</span>
         </span>
-        <span className="font-semibold text-foreground">{show(card.remaining)}</span>
+        <span className="shrink-0 font-mono font-semibold tabular-nums text-foreground">{show(card.remaining)}</span>
       </div>
 
       <p className="mt-0.5 text-xs text-muted-foreground">
@@ -212,7 +212,7 @@ function CardRow({ card, show, usedCredit, formatCurrency, hideBalances }: {
       </p>
 
       {card.status === 'partial' && (
-        <p className="mt-1 text-xs text-warning">
+        <p className="mt-1 text-xs tabular-nums text-warning">
           Pagaste {show(card.paidAmount)} de {show(card.statementTotal)}
         </p>
       )}
@@ -222,13 +222,13 @@ function CardRow({ card, show, usedCredit, formatCurrency, hideBalances }: {
           {card.installmentItems.map((it, i) => (
             <li key={'i' + i} className="flex justify-between gap-2">
               <span className="truncate">{it.description} · cuota {it.cuota}/{it.total}</span>
-              <span>{show(it.amount)}</span>
+              <span className="shrink-0 font-mono tabular-nums">{show(it.amount)}</span>
             </li>
           ))}
           {card.recurringItems.map((it, i) => (
             <li key={'r' + i} className="flex justify-between gap-2">
               <span className="truncate">{it.name} (periódico)</span>
-              <span>{show(it.amount)}</span>
+              <span className="shrink-0 font-mono tabular-nums">{show(it.amount)}</span>
             </li>
           ))}
         </ul>

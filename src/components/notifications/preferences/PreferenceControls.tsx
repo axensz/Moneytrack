@@ -33,7 +33,7 @@ export function SwitchInput({
         disabled={disabled}
         className="sr-only peer"
       />
-      <div className="relative w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-primary-solid" />
+      <div className="relative w-11 h-6 bg-muted peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-primary-solid" />
     </label>
   );
 }
@@ -122,7 +122,7 @@ export function ThresholdInput({
           step={step}
           aria-describedby={descId}
           aria-invalid={invalid || undefined}
-          className="input-base flex-1"
+          className="input-base flex-1 font-mono tabular-nums"
         />
         <span className="text-sm font-medium text-muted-foreground w-16">
           {suffix}

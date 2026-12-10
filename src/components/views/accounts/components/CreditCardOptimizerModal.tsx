@@ -58,12 +58,12 @@ export const CreditCardOptimizerModal: React.FC<CreditCardOptimizerModalProps> =
       isOpen={isOpen}
       onClose={onClose}
       title="Optimizador de tarjetas"
-      titleIcon={<Sparkles size={20} className="text-primary" />}
+      titleIcon={<Sparkles size={20} className="text-primary-on-surface" />}
       maxWidth="max-w-5xl"
     >
       {plans.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-10 text-center">
-          <div className="rounded-full bg-primary/10 p-3 text-primary">
+          <div className="rounded-full bg-primary/10 p-3 text-primary-on-surface">
             <Sparkles size={24} />
           </div>
           <div>
@@ -148,7 +148,7 @@ function RecommendationHero({
         Mayor margen de pago y cupo sano frente a las demás.
       </p>
       <div className="mt-3 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-white/15 px-3 py-2 text-sm font-medium">
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 tabular-nums">
           <CalendarClock size={16} aria-hidden="true" />
           {recommended.daysUntilPayment} días de margen
         </span>
@@ -169,12 +169,12 @@ function AlertsPanel({
 }) {
   if (priorityWarnings.length === 0) {
     return (
-      <section className="flex flex-col justify-center rounded-xl border border-success/40 bg-success/10 p-4 text-success lg:col-span-2">
-        <div className="flex items-center gap-2 text-sm font-semibold">
+      <section className="flex flex-col justify-center rounded-xl border border-success/30 bg-success-muted p-4 lg:col-span-2">
+        <div className="flex items-center gap-2 text-sm font-semibold text-success">
           <CheckCircle2 size={18} aria-hidden="true" />
           Uso dentro de rangos sanos
         </div>
-        <p className="mt-1.5 text-xs leading-snug text-success/90">
+        <p className="mt-1.5 text-xs leading-snug text-foreground">
           No hay topes ni cupos en riesgo. Puedes comprar con tranquilidad.
         </p>
       </section>
@@ -263,7 +263,7 @@ function CardHealthTile({
       {/* Disponible como cifra destacada */}
       <div>
         <span className="block text-[11px] font-medium text-muted-foreground">Disponible</span>
-        <span className="mt-0.5 block truncate text-xl font-bold text-foreground">
+        <span className="mt-0.5 block truncate font-mono text-xl font-bold tabular-nums text-foreground">
           {displayAmount(plan.availableCredit)}
         </span>
       </div>
@@ -274,7 +274,7 @@ function CardHealthTile({
           <span className={`font-medium ${analyzing ? 'italic text-muted-foreground/80' : 'text-muted-foreground'}`}>
             {HEALTH_LABELS[health]}
           </span>
-          <span className={`font-semibold tabular-nums ${analyzing ? 'italic text-muted-foreground/80' : 'text-foreground'}`}>
+          <span className={`font-mono font-semibold tabular-nums ${analyzing ? 'italic text-muted-foreground/80' : 'text-foreground'}`}>
             {usageLabel}
           </span>
         </div>
@@ -305,16 +305,16 @@ function CardHealthTile({
       <dl className="mt-auto space-y-1 border-t border-border pt-2 text-[11px]">
         <div className="flex items-center justify-between gap-2">
           <dt className="text-muted-foreground">Tope ciclo</dt>
-          <dd className={`truncate text-right font-medium ${plan.monthlyLimit > 0 ? 'text-foreground' : 'italic text-muted-foreground/80'}`}>
+          <dd className={`truncate text-right font-mono font-medium tabular-nums ${plan.monthlyLimit > 0 ? 'text-foreground' : 'italic text-muted-foreground/80'}`}>
             {cycleCapDetail}
           </dd>
         </div>
         {plan.futureInstallmentTotal > 0 && (
           <div className="flex items-center justify-between gap-2">
             <dt className="text-muted-foreground">Cuotas futuras</dt>
-            <dd className="truncate text-right font-medium text-foreground">
+            <dd className="truncate text-right font-mono font-medium tabular-nums text-foreground">
               {displayAmount(plan.futureInstallmentTotal)}
-              <span className="ml-1 font-normal text-muted-foreground">
+              <span className="ml-1 font-sans font-normal text-muted-foreground">
                 · {plan.futureInstallmentCycles} ciclo{plan.futureInstallmentCycles === 1 ? '' : 's'}
               </span>
             </dd>

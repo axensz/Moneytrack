@@ -94,7 +94,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
       isOpen={isOpen}
       onClose={onClose}
       title={UI_TEXT.titles.helpManual}
-      titleIcon={<Wallet size={24} className="text-primary" />}
+      titleIcon={<Wallet size={24} className="text-primary-on-surface" />}
       maxWidth="max-w-[calc(100vw-1rem)] sm:max-w-[min(94vw,64rem)] xl:max-w-[min(90vw,78rem)]"
       className="h-[92dvh] max-h-[960px] flex flex-col overflow-hidden sm:h-[88dvh] lg:h-[90dvh] xl:h-[92dvh]"
       scrollAreaClassName="flex min-h-0 flex-1 flex-col overflow-hidden"
@@ -127,7 +127,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
                 className={`
                   group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:ring-2 focus-visible:ring-primary sm:h-12 sm:w-12 lg:h-14 lg:w-14
                   ${activeTab === tab.id
-                    ? 'bg-card text-primary shadow-sm ring-1 ring-border'
+                    ? 'bg-card text-primary-on-surface shadow-sm ring-1 ring-border'
                     : 'hover:bg-muted hover:text-foreground active:scale-[0.98]'
                   }
                 `}
@@ -189,7 +189,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
         {/* Footer */}
         <div className="shrink-0 border-t border-border bg-muted/80 p-4 text-center sm:p-5">
           <p className="mx-auto max-w-lg text-xs text-muted-foreground sm:text-sm lg:max-w-2xl">
-            MoneyTrack utiliza formato local colombiano: <span className="font-mono bg-card border border-border px-1.5 py-0.5 rounded text-foreground">1.234.567,89</span>
+            MoneyTrack utiliza formato local colombiano: <span className="font-mono tabular-nums bg-card border border-border px-1.5 py-0.5 rounded text-foreground">1.234.567,89</span>
           </p>
         </div>
     </BaseModal>

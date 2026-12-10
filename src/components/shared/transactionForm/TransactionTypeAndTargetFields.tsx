@@ -45,6 +45,7 @@ export function TransactionTypeSelector({
       <div className="flex gap-2" role="group" aria-labelledby="tx-form-type-label">
         <button
           type="button"
+          aria-pressed={newTransaction.type === 'expense'}
           onClick={() => setNewTransaction({ ...newTransaction, type: 'expense', category: '', toAccountId: '' })}
           className={`btn-type ${newTransaction.type === 'expense'
             ? 'btn-type-active-destructive'
@@ -54,6 +55,7 @@ export function TransactionTypeSelector({
         </button>
         <button
           type="button"
+          aria-pressed={newTransaction.type === 'income'}
           onClick={() => setNewTransaction({ ...newTransaction, type: 'income', category: '', toAccountId: '' })}
           className={`btn-type ${newTransaction.type === 'income'
             ? 'btn-type-active-success'
@@ -64,6 +66,7 @@ export function TransactionTypeSelector({
         {!isCreditCard && (
           <button
             type="button"
+            aria-pressed={newTransaction.type === 'transfer'}
             onClick={() => setNewTransaction({
               ...newTransaction,
               type: 'transfer',

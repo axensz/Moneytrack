@@ -65,7 +65,7 @@ function AutoBudgetSyncFooter({
           <span
             aria-hidden="true"
             className={`relative inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent transition-colors ${
-              autoSyncBudgets ? 'bg-primary-solid' : 'bg-border'
+              autoSyncBudgets ? 'bg-primary-solid' : 'bg-foreground/20'
             }`}
           >
             <span
@@ -138,6 +138,19 @@ export function SalarySpendingPlanCard({
       />
 
       <SalaryCycleBanner salaryPlan={salaryPlan} displayAmount={displayAmount} />
+
+      {salaryPlan.isTightMonth && (
+        <div
+          role="status"
+          className="mb-4 rounded-xl border border-warning/40 bg-warning-muted px-3.5 py-2.5 text-xs text-warning"
+        >
+          <p className="font-semibold">Mes ajustado: sin margen variable disponible</p>
+          <p className="mt-0.5 text-foreground/85">
+            Tus compromisos fijos ({displayAmount(salaryPlan.fixedCommitmentsTotal)}) cubren o superan
+            tu base salarial de este mes ({displayAmount(salaryPlan.monthlySalaryBase)}).
+          </p>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
         <div className="rounded-xl border border-border bg-card p-3">

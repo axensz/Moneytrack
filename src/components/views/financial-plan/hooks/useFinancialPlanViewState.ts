@@ -13,6 +13,7 @@ import {
 } from '../../../../hooks/useFinanceSelectors';
 import { usePlanConfig } from '../../../../hooks/usePlanConfig';
 import { formatCurrency, parseCurrency } from '../../../../utils/formatters';
+import { monthKeyOf } from '../../../../utils/recurringDates';
 import { computeBudgetSyncDiff } from '../../../../utils/salarySpendingPlan';
 import { showToast } from '../../../../utils/toastHelpers';
 import {
@@ -137,7 +138,7 @@ function useFinancialPlanControls(input: {
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [planMinimized, setPlanMinimized] = useState(false);
   const [setupForm, setSetupForm] = useState({
-    startMonth: new Date().toISOString().slice(0, 7),
+    startMonth: monthKeyOf(new Date()),
     income: '',
   });
   const incomeControls = usePlanIncomeControls({ planConfig, saveConfig });

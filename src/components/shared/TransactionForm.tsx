@@ -70,14 +70,14 @@ function AmountAndTrmFields({
           className="input-base"
         />
         {supportsForeignCurrency && (
-          <div className="mt-2 flex gap-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-1">
+          <div className="mt-2 flex gap-1 rounded-lg border border-border bg-muted p-1">
             {(['COP', 'USD'] as const).map(currency => (
               <button
                 key={currency}
                 type="button"
                 onClick={() => onCurrencyChange(currency)}
                 className={`flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${selectedCurrency === currency
-                  ? 'bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-sm'
+                  ? 'bg-card text-primary-on-surface shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'}`}
                 aria-pressed={selectedCurrency === currency}
               >
@@ -111,7 +111,7 @@ function AmountAndTrmFields({
               onClick={onUseOfficialTrm}
               disabled={isFetchingTrm}
               aria-busy={isFetchingTrm}
-              className="shrink-0 min-w-[96px] px-3 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+              className="shrink-0 min-w-[96px] px-3 py-2 rounded-lg text-xs font-semibold bg-primary-solid text-primary-foreground hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity whitespace-nowrap"
             >
               {isFetchingTrm ? '...' : 'Usar oficial'}
             </button>
@@ -138,11 +138,11 @@ function DuplicateWarningBanner({
   onCancel: () => void;
 }) {
   return (
-    <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700 rounded-xl">
+    <div className="mt-4 p-4 bg-warning-muted border border-warning/40 rounded-xl">
       <div className="flex items-start gap-3">
-        <AlertTriangle size={20} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+        <AlertTriangle size={20} className="text-warning flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
+          <p className="text-sm font-semibold text-warning">
             Posible duplicado detectado
           </p>
           <div className="mt-2 space-y-1.5">
@@ -157,16 +157,18 @@ function DuplicateWarningBanner({
               </div>
             ))}
           </div>
-          <div className="flex gap-3 mt-3">
+          <div className="flex flex-wrap gap-3 mt-3">
             <button
+              type="button"
               onClick={onConfirm}
-              className="text-xs font-medium px-3 py-1.5 rounded-lg bg-warning-muted text-warning border border-warning transition-colors hover:opacity-80"
+              className="min-h-11 inline-flex items-center text-xs font-medium px-3 py-2 rounded-lg bg-warning-muted text-warning border border-warning transition-colors hover:opacity-80"
             >
               No es duplicado, agregar de todos modos
             </button>
             <button
+              type="button"
               onClick={onCancel}
-              className="text-xs font-medium text-warning hover:opacity-80 underline underline-offset-2"
+              className="min-h-11 inline-flex items-center px-2 text-xs font-medium text-warning hover:opacity-80 underline underline-offset-2"
             >
               {UI_TEXT.actions.cancel}
             </button>

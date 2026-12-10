@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/inject-sw-version.mjs && next build",
+    "build:verify": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

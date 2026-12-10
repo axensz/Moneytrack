@@ -4,7 +4,7 @@
  * de utilización de tarjetas. Regresión del bug en que `monthsToEmergencyFund`
  * ignoraba el saldo que el usuario ya tenía.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useFinancialPlan, type PlanConfig } from '../../hooks/useFinancialPlan';
 import { BALANCE_ADJUSTMENT_CATEGORY, CREDIT_PAYMENT_CATEGORY, LOAN_CATEGORY, TRANSFER_CATEGORY } from '../../config/constants';
@@ -361,5 +361,46 @@ describe('useFinancialPlan — base accionable 50/30/20', () => {
       estimatedAmount: 29_900,
       monthsDetected: 2,
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('H1: mantiene pendiente en el pronóstico del mes un pago periódico con dueDay futuro pagado el mes anterior', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-01T12:00:00'));
+
+    const fixedConfig: PlanConfig = { startMonth: '2026-04', declaredIncome: 2_000_000 };
+    const recurring = makeRecurring({
+      id: 'rp-rent-june',
+      name: 'Arriendo',
+      amount: 500_000,
+      category: 'Vivienda',
+      dueDay: 15,
+      createdAt: new Date('2026-01-01T12:00:00'),
+    });
+    const txs: Transaction[] = [
+      makeTx({ id: 'apr-food', date: new Date('2026-04-15T12:00:00'), amount: 400_000 }),
+      makeTx({ id: 'may-food', date: new Date('2026-05-15T12:00:00'), amount: 400_000 }),
+      makeTx({
+        id: 'may-rent',
+        date: new Date('2026-05-15T12:00:00'),
+        amount: 500_000,
+        category: 'Vivienda',
+        recurringPaymentId: recurring.id,
+      }),
+    ];
+
+    const { result } = renderHook(() =>
+      useFinancialPlan(txs, fixedConfig, {
+        liquidBalance: 1_000_000,
+        recurringPayments: [recurring],
+      }),
+    );
+
+    expect(result.current!.recurringForecast.pendingAmount).toBe(500_000);
+    expect(result.current!.recurringForecast.items).toHaveLength(1);
+    expect(result.current!.recurringForecast.items[0].name).toBe('Arriendo');
   });
 });

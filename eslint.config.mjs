@@ -177,6 +177,8 @@ const eslintConfig = defineConfig([
     // Skills/herramientas locales de agentes; no forman parte del producto.
     ".agents/**",
     ".codex/**",
+    // Salidas temporales locales de reconciliación o scripts ad-hoc.
+    ".tmp/**",
     // Paquete backend aislado: tiene su propio lint/typecheck (functions/).
     "functions/**",
   ]),

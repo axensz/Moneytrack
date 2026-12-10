@@ -97,7 +97,7 @@ export class NotificationManager {
 
       logger.info('Notification created', { notification: candidate });
     } catch (error) {
-      logger.error('Failed to create notification', { notification: candidate, error });
+      logger.error('Failed to create notification', error, { notification: candidate });
       throw error;
     }
   }
@@ -112,7 +112,7 @@ export class NotificationManager {
           : { isRead: true },
       );
     } catch (error) {
-      logger.error('Failed to mark notification as read', { notificationId, error });
+      logger.error('Failed to mark notification as read', error, { notificationId });
       throw error;
     }
   }
@@ -136,7 +136,7 @@ export class NotificationManager {
       }
       await this.deps.deleteNotification(notificationId);
     } catch (error) {
-      logger.error('Failed to delete notification', { notificationId, error });
+      logger.error('Failed to delete notification', error, { notificationId });
       throw error;
     }
   }
@@ -178,6 +178,7 @@ export class NotificationManager {
 
   cancelDeferredPresentations(): void {
     this.deferredScheduler.cancelAll();
+    this.toastQueue.cancel();
   }
 
   cleanupDebounceMap(): void {

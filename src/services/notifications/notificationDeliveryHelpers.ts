@@ -101,9 +101,9 @@ export function displayNotificationToast(notification: Notification): void {
         ...options,
         icon: '⚠️',
         style: {
-          background: '#FEF3C7',
-          color: '#92400E',
-          border: '1px solid #FCD34D',
+          background: 'var(--warning-muted)',
+          color: 'var(--warning)',
+          border: '1px solid var(--warning)',
         },
       });
       break;

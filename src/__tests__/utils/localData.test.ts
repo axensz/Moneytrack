@@ -25,4 +25,16 @@ describe('clearGuestFinanceData (S2)', () => {
   it('is safe to call when keys are absent', () => {
     expect(() => clearGuestFinanceData()).not.toThrow();
   });
+
+  it('H4: clears both global and per-user AI chat history keys on logout', () => {
+    localStorage.setItem('moneytrack_ai_chat_history_v1', '[{"id":"1","role":"user","content":"Saldo 5M"}]');
+    localStorage.setItem('moneytrack_ai_chat_history_v1:user-a', '[{"id":"2","role":"user","content":"Deuda Carlos"}]');
+    localStorage.setItem('theme', 'dark');
+
+    clearGuestFinanceData();
+
+    expect(localStorage.getItem('moneytrack_ai_chat_history_v1')).toBeNull();
+    expect(localStorage.getItem('moneytrack_ai_chat_history_v1:user-a')).toBeNull();
+    expect(localStorage.getItem('theme')).toBe('dark');
+  });
 });

@@ -194,7 +194,7 @@ export function AccountReconciliationCard({
         </span>
       </div>
 
-      <div
+      <dl
         data-testid={`account-equation-${accountReport.accountId}`}
         className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"
       >
@@ -204,12 +204,12 @@ export function AccountReconciliationCard({
         <Metric label="Transferencias +" value={amount(accountReport.incomingTransfers)} />
         <Metric label="Transferencias −" value={amount(accountReport.outgoingTransfers)} />
         <Metric label="Calculado" value={amount(accountReport.calculatedBalance)} emphasized />
-      </div>
+      </dl>
 
       {accountReport.creditAuthority && (
         <div className="mt-4 rounded-lg bg-muted p-3 text-sm">
           <p className="font-medium text-foreground">Autoridad de tarjeta</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <dl className="mt-2 grid grid-cols-2 gap-2">
             <Metric
               label="usedCredit"
               value={accountReport.creditAuthority.persistedUsedCredit === null
@@ -217,7 +217,7 @@ export function AccountReconciliationCard({
                 : amount(accountReport.creditAuthority.persistedUsedCredit)}
             />
             <Metric label="Historial" value={amount(accountReport.creditAuthority.historicalUsedCredit)} />
-          </div>
+          </dl>
           {canBuildPlans && accountReport.status === 'credit-divergence' && (
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
@@ -226,7 +226,7 @@ export function AccountReconciliationCard({
                   report,
                   accountId: accountReport.accountId,
                 }))}
-                className="control-target-44 rounded-lg border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="control-target-44 rounded-lg border border-primary px-3 text-sm font-semibold text-primary-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Usar historial
               </button>
@@ -237,7 +237,7 @@ export function AccountReconciliationCard({
                   accountId: accountReport.accountId,
                   effectiveAt: new Date(),
                 }))}
-                className="control-target-44 rounded-lg border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="control-target-44 rounded-lg border border-primary px-3 text-sm font-semibold text-primary-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Conservar usedCredit
               </button>
@@ -274,7 +274,7 @@ export function AccountReconciliationCard({
             targetBalance: 0,
             effectiveAt: new Date(),
           }))}
-          className="control-target-44 mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-primary px-4 text-sm font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="control-target-44 mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-primary px-4 text-sm font-semibold text-primary-on-surface hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Wrench size={17} aria-hidden="true" />
           Preparar ajuste a cero

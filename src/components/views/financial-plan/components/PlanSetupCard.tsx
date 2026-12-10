@@ -36,18 +36,19 @@ export const PlanSetupCard: React.FC<PlanSetupCardProps> = ({
       </p>
 
       {!showSetup ? (
-        <button onClick={onShowSetup} className="btn-primary mt-4 sm:mt-5 mx-auto">
+        <button type="button" onClick={onShowSetup} className="btn-primary mt-4 sm:mt-5 mx-auto">
           <Sparkles size={18} /> Iniciar plan
         </button>
       ) : (
-        <div className="mt-4 sm:mt-5 max-w-sm mx-auto space-y-3 text-left p-4 sm:p-5 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400 justify-center mb-1">
-            <Shield size={12} className="text-gray-400" />
+        <div className="mt-4 sm:mt-5 max-w-sm mx-auto space-y-3 text-left p-4 sm:p-5 bg-muted/50 rounded-2xl border border-border">
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground justify-center mb-1">
+            <Shield size={12} className="text-muted-foreground" />
             Se guarda en tu cuenta para que persista entre sesiones.
           </div>
           <div>
-            <label className="label-base">Analizar desde</label>
+            <label htmlFor="plan-setup-start-month" className="label-base">Analizar desde</label>
             <input
+              id="plan-setup-start-month"
               type="month"
               value={setupForm.startMonth}
               onChange={e => onChangeSetupForm(f => ({ ...f, startMonth: e.target.value }))}
@@ -55,8 +56,9 @@ export const PlanSetupCard: React.FC<PlanSetupCardProps> = ({
             />
           </div>
           <div>
-            <label className="label-base">Ingreso mensual</label>
+            <label htmlFor="plan-setup-income" className="label-base">Ingreso mensual</label>
             <input
+              id="plan-setup-income"
               type="text"
               inputMode="numeric"
               value={formatNumberForInput(setupForm.income)}
@@ -66,8 +68,8 @@ export const PlanSetupCard: React.FC<PlanSetupCardProps> = ({
             />
           </div>
           <div className="flex gap-2 pt-1">
-            <button onClick={onSubmitSetup} className="btn-submit flex-1">Iniciar</button>
-            <button onClick={onCancelSetup} className="btn-cancel flex-1">{UI_TEXT.actions.cancel}</button>
+            <button type="button" onClick={onSubmitSetup} className="btn-submit flex-1">Iniciar</button>
+            <button type="button" onClick={onCancelSetup} className="btn-cancel flex-1">{UI_TEXT.actions.cancel}</button>
           </div>
         </div>
       )}
@@ -98,10 +100,10 @@ export const PlanInsufficientDataCard: React.FC<PlanInsufficientDataCardProps> =
       {planEmptyState?.message ?? `No hay suficientes datos desde ${startMonth} para generar el plan.`}
     </p>
     <div className="mt-3 flex justify-center gap-3">
-      <button onClick={onOpenIncomeEditor} className="text-xs text-primary hover:underline">
+      <button type="button" onClick={onOpenIncomeEditor} className="min-h-11 px-2 text-xs font-semibold text-primary-on-surface hover:underline">
         Editar sueldo
       </button>
-      <button onClick={onRequestReconfigure} className="text-xs text-purple-600 hover:underline">
+      <button type="button" onClick={onRequestReconfigure} className="min-h-11 px-2 text-xs font-semibold text-primary-on-surface hover:underline">
         Reconfigurar
       </button>
     </div>

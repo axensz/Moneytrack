@@ -169,7 +169,11 @@ function useNotificationHydrationState() {
 }
 
 function useReadinessStates(userId: string | null) {
-  const notificationState = useNotificationHydrationState();
+  const {
+    recurringNotificationLifecycleState, setRecurringNotificationLifecycleState,
+    notificationPreferencesState, setNotificationPreferencesState,
+    notificationSourceSnapshots, setNotificationSourceSnapshots, markNotificationSource,
+  } = useNotificationHydrationState();
   const [loadedForUserId, setLoadedForUserId] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [retryTrigger, setRetryTrigger] = useState(0);
@@ -191,16 +195,16 @@ function useReadinessStates(userId: string | null) {
     setLoadedForUserId(null);
     setTransactionsServerSettledForUserId(null);
     setTransactionsHeadExhaustiveForUserId(null);
-    notificationState.setRecurringNotificationLifecycleState(null);
+    setRecurringNotificationLifecycleState(null);
     setTransactionsReadiness({ userId, reason: 'cache', retrying: true });
     setRetryTrigger(prev => prev + 1);
-  }, [userId, notificationState]);
+  }, [userId, setRecurringNotificationLifecycleState]);
 
   const resetLifecycleFlags = useCallback(() => {
     setError(null);
-    notificationState.setRecurringNotificationLifecycleState(null);
-    notificationState.setNotificationPreferencesState(null);
-    notificationState.setNotificationSourceSnapshots(null);
+    setRecurringNotificationLifecycleState(null);
+    setNotificationPreferencesState(null);
+    setNotificationSourceSnapshots(null);
     setTransactionsServerSettledForUserId(null);
     setTransactionsHeadExhaustiveForUserId(null);
     setTransactionsReadiness(previous => (
@@ -208,37 +212,29 @@ function useReadinessStates(userId: string | null) {
         ? previous
         : { userId, reason: userId ? 'cache' : null, retrying: false }
     ));
-  }, [userId, notificationState]);
+  }, [
+    userId,
+    setRecurringNotificationLifecycleState,
+    setNotificationPreferencesState,
+    setNotificationSourceSnapshots,
+  ]);
 
   const txReadiness = computeTransactionReadiness({
-    userId,
-    loadedForUserId,
-    transactionsServerSettledForUserId,
-    transactionsHeadExhaustiveForUserId,
-    transactionsReadiness,
+    userId, loadedForUserId, transactionsServerSettledForUserId,
+    transactionsHeadExhaustiveForUserId, transactionsReadiness,
   });
   const notifReadiness = computeNotificationReadiness({
-    userId,
-    recurringNotificationLifecycleState: notificationState.recurringNotificationLifecycleState,
-    notificationPreferencesState: notificationState.notificationPreferencesState,
-    notificationSourceSnapshots: notificationState.notificationSourceSnapshots,
+    userId, recurringNotificationLifecycleState,
+    notificationPreferencesState, notificationSourceSnapshots,
   });
 
   return {
     ...txReadiness,
     ...notifReadiness,
-    error, setError,
-    retryTrigger, retryLoad,
-    loadedCollectionsRef,
-    resetLoadedCollections,
-    setLoadedForUserId,
-    setTransactionsServerSettledForUserId,
-    setTransactionsHeadExhaustiveForUserId,
-    setTransactionsReadiness,
-    setRecurringNotificationLifecycleState: notificationState.setRecurringNotificationLifecycleState,
-    setNotificationPreferencesState: notificationState.setNotificationPreferencesState,
-    markNotificationSource: notificationState.markNotificationSource,
-    resetLifecycleFlags,
+    error, setError, retryTrigger, retryLoad, loadedCollectionsRef, resetLoadedCollections,
+    setLoadedForUserId, setTransactionsServerSettledForUserId, setTransactionsHeadExhaustiveForUserId,
+    setTransactionsReadiness, setRecurringNotificationLifecycleState,
+    setNotificationPreferencesState, markNotificationSource, resetLifecycleFlags,
   };
 }
 

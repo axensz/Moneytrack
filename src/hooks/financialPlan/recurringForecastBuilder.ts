@@ -3,7 +3,7 @@ import { classifyBudgetCategory } from '../../utils/budgetPlanning';
 import {
   calendarDayDifference,
   indexPaidRecurringTransactions,
-  isRecurringPaidForCycle,
+  isRecurringPaidForMonth,
   monthKeyOf,
   recurringDueDateForMonth,
 } from '../../utils/recurringDates';
@@ -20,8 +20,10 @@ function buildPendingRecurringItems(params: {
   now: Date;
 }): RecurringForecastItem[] {
   const { dueRecurringPayments, paidRecurringIndex, now } = params;
+  const year = now.getFullYear();
+  const month = now.getMonth();
   return dueRecurringPayments
-    .filter(({ payment }) => !isRecurringPaidForCycle(payment, paidRecurringIndex, now))
+    .filter(({ payment }) => !isRecurringPaidForMonth(payment, paidRecurringIndex, year, month))
     .map(({ payment, dueDate }) => {
       const daysUntilDue = calendarDayDifference(now, dueDate);
       const group = classifyBudgetCategory(payment.category);

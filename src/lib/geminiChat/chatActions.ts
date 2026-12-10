@@ -2,20 +2,19 @@ import type { FunctionCall } from '@google/genai';
 import { logger } from '../../utils/logger';
 import type { ChatAction } from './chatTypes';
 
-const ACTION_FUNCTION_NAMES = [
-  'add_transaction',
-  'add_transfer',
-  'upsert_budget',
-  'add_recurring_payment',
-  'update_category',
-  'bulk_update_category',
-  'add_category',
-] as const;
+type ActionFunctionName =
+  | 'add_transaction'
+  | 'add_transfer'
+  | 'upsert_budget'
+  | 'add_recurring_payment'
+  | 'update_category'
+  | 'bulk_update_category'
+  | 'add_category';
 
 type BulkCategoryUpdate = Extract<ChatAction, { type: 'bulk_update_category' }>['data']['updates'][number];
 
 type ChatActionFunctionDefinition = {
-  name: (typeof ACTION_FUNCTION_NAMES)[number];
+  name: ActionFunctionName;
   description: string;
   parameters: Record<string, unknown>;
 };
@@ -257,8 +256,12 @@ function parseUpdateCategoryCall(args: Record<string, unknown>): ChatAction | un
   return parsed ? { type: 'update_category', data: parsed } : undefined;
 }
 
+const MAX_BULK_CATEGORY_UPDATES = 100;
+
 function parseBulkUpdateCategoryCall(args: Record<string, unknown>): ChatAction | undefined {
-  if (!Array.isArray(args.updates)) return undefined;
+  if (!Array.isArray(args.updates) || args.updates.length === 0 || args.updates.length > MAX_BULK_CATEGORY_UPDATES) {
+    return undefined;
+  }
   const updates = args.updates
     .map(parseCategoryUpdateItem)
     .filter((item): item is BulkCategoryUpdate => item !== null);
@@ -321,10 +324,26 @@ export function parseActionFromResponse(response: string): { text: string; actio
 
   const text = response.replace(/<<<ACTION>>>[\s\S]*<<<END_ACTION>>>/, '').trim();
   try {
-    const action = JSON.parse(actionMatch[1]) as ChatAction;
+    const parsed: unknown = JSON.parse(actionMatch[1]);
+    if (!isRecord(parsed)) {
+      logger.warn('Discarded non-object action JSON from Gemini response');
+      return { text };
+    }
+    const type = stringValue(parsed.type);
+    const data = recordValue(parsed.data);
+    if (!type || !data) {
+      logger.warn('Discarded malformed action envelope from Gemini response');
+      return { text };
+    }
+    const parser = ACTION_CALL_PARSERS[type];
+    const action = parser ? parser(data) : undefined;
+    if (!action) {
+      logger.warn('Discarded invalid action payload from Gemini response', { actionType: type });
+      return { text };
+    }
     return { text, action };
   } catch {
-    logger.warn('Failed to parse action JSON from Gemini response', { raw: actionMatch[1] });
+    logger.warn('Failed to parse action JSON from Gemini response');
     return { text: response };
   }
 }

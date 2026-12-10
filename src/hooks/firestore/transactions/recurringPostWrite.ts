@@ -282,10 +282,14 @@ export async function executeAddRecurringTransactionAtomic({
     );
     publishUpdatedTransactions(userId, [committed]);
   } catch (error) {
-    const committed = await loadCommittedRecurringPost(lookup);
-    if (committed) {
-      publishUpdatedTransactions(userId, [committed]);
-      return;
+    try {
+      const committed = await loadCommittedRecurringPost(lookup);
+      if (committed) {
+        publishUpdatedTransactions(userId, [committed]);
+        return;
+      }
+    } catch {
+      // Preserve the original commit error if recovery read fails
     }
     throw error;
   }

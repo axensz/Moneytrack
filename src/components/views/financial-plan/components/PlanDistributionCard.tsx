@@ -143,7 +143,7 @@ export const PlanDistributionCard: React.FC<PlanDistributionCardProps> = ({
           <button
             type="button"
             onClick={onOpenIncomeEditor}
-            className="text-[11px] font-semibold text-primary hover:underline"
+            className="text-[11px] font-semibold text-primary-on-surface hover:underline"
           >
             Editar sueldo
           </button>

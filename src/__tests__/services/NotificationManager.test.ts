@@ -5,6 +5,7 @@
  * ventana de debounce (60s), y decide toasts por severidad / quiet hours. Audit A3.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { configureErrorReporter } from '../../lib/errorReporter';
 
 vi.mock('react-hot-toast', () => ({
   default: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }),
@@ -355,5 +356,43 @@ describe('NotificationManager — deferred quiet-hours OS presentation (Task 7)'
     await mgr.createNotification(notif({ severity: 'error' }));
     expect(addNotification).toHaveBeenCalledTimes(1);
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('H4: redacta campos sensibles (title/message) vía S7 cuando falla createNotification', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reported: Array<{ error: unknown; context?: Record<string, unknown> }> = [];
+    configureErrorReporter({
+      captureError: (error, context) => {
+        reported.push({ error, context });
+      },
+      captureMessage: () => {},
+    });
+
+    try {
+      const { mgr, addNotification } = setup();
+      const failure = new Error('firestore unavailable');
+      addNotification.mockRejectedValueOnce(failure);
+
+      await expect(
+        mgr.createNotification(notif({
+          title: 'Pago secreto 1.500.000 COP',
+          message: 'Deuda privada con Carlos',
+        })),
+      ).rejects.toThrow('firestore unavailable');
+
+      expect(reported).toHaveLength(1);
+      expect(reported[0].error).toBe(failure);
+      const serializedReported = JSON.stringify(reported[0].context);
+      expect(serializedReported).not.toContain('Pago secreto');
+      expect(serializedReported).not.toContain('Deuda privada con Carlos');
+      expect(serializedReported).toContain('[redacted]');
+      const serializedConsole = JSON.stringify(consoleSpy.mock.calls);
+      expect(serializedConsole).not.toContain('Pago secreto');
+      expect(serializedConsole).not.toContain('Deuda privada con Carlos');
+      expect(serializedConsole).toContain('[redacted]');
+    } finally {
+      configureErrorReporter({ captureError: () => {}, captureMessage: () => {} });
+      consoleSpy.mockRestore();
+    }
   });
 });

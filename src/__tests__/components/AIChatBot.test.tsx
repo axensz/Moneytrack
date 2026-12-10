@@ -667,4 +667,51 @@ describe('AIChatBot shell control', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar conversación' }));
     expect(screen.queryByText('Guarda esta charla')).toBeNull();
   });
+
+  it('H4: aisla el historial del chat por userId y limpia la memoria al cambiar de usuario', async () => {
+    sendChatMessageMock.mockImplementation(resolveStream({ text: 'Respuesta secreta de A' }));
+    parseActionFromResponseMock.mockReturnValue({ text: 'Respuesta secreta de A' });
+    const returnFocusRef = React.createRef<HTMLButtonElement>();
+
+    const { rerender } = render(
+      <AIChatBot isOpen userId="user-a" onClose={vi.fn()} returnFocusRef={returnFocusRef} />,
+    );
+
+    sendAssistantMessage('Saldo secreto usuario A');
+    await screen.findByText('Respuesta secreta de A');
+
+    rerender(
+      <AIChatBot isOpen userId="user-b" onClose={vi.fn()} returnFocusRef={returnFocusRef} />,
+    );
+
+    expect(screen.queryByText('Saldo secreto usuario A')).toBeNull();
+    expect(screen.queryByText('Respuesta secreta de A')).toBeNull();
+  });
+
+  it('B2: ignora deltas y resolución tardía de un stream en vuelo después de Limpiar conversación', async () => {
+    let emitDelta!: (txt: string) => void;
+    let resolvePending!: (res: StreamResult) => void;
+    sendChatMessageMock.mockImplementationOnce(
+      (_t, _h, _d, onDelta) => new Promise<StreamResult>(resolve => {
+        emitDelta = onDelta;
+        resolvePending = resolve;
+      }),
+    );
+    parseActionFromResponseMock.mockReturnValue({ text: 'Respuesta tardía' });
+
+    render(<ControlledChat />);
+    sendAssistantMessage('Consulta en vuelo');
+
+    // El usuario limpia el chat antes de que llegue ningún delta
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar conversación' }));
+
+    await act(async () => {
+      emitDelta('Delta tardío');
+      resolvePending({ text: 'Respuesta tardía' });
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByText('Delta tardío')).toBeNull();
+    expect(screen.queryByText('Respuesta tardía')).toBeNull();
+  });
 });

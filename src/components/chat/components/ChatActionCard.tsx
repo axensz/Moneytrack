@@ -26,7 +26,7 @@ const RecurringActionBody: React.FC<{ action: RecurringAction }> = ({ action }) 
       </p>
       <div className="text-xs space-y-1 text-foreground bg-card rounded-lg p-2 border border-border">
         <p className="flex justify-between"><span className="font-medium">Nombre:</span> <span className="font-semibold">{d.name}</span></p>
-        <p className="flex justify-between"><span className="font-medium">Monto:</span> <span className="font-semibold text-primary">{formatCurrency(d.amount)}</span></p>
+        <p className="flex justify-between"><span className="font-medium">Monto:</span> <span className="font-semibold text-primary-on-surface">{formatCurrency(d.amount)}</span></p>
         <p className="flex justify-between"><span className="font-medium">Categoría:</span> <span>{d.category}</span></p>
         <p className="flex justify-between"><span className="font-medium">Día de pago:</span> <span>Día {d.dueDay} ({d.frequency === 'yearly' ? 'Anual' : 'Mensual'})</span></p>
         {d.accountName && (
@@ -68,10 +68,10 @@ const BulkCategoryActionBody: React.FC<{ action: BulkCategoryAction }> = ({ acti
       <div className="text-xs space-y-1 text-foreground bg-card rounded-lg p-2 border border-border max-h-32 overflow-y-auto scrollbar-thin">
         {updates.map((u) => (
           <p key={u.transactionId} className="flex items-center gap-1.5 py-0.5">
-            <span className="text-primary">•</span>
+            <span className="text-primary-on-surface">•</span>
             <span className="flex-1 truncate">{u.description}</span>
             <span className="text-[10px] text-muted-foreground">→</span>
-            <span className="text-primary font-medium">{u.newCategory}</span>
+            <span className="text-primary-on-surface font-medium">{u.newCategory}</span>
           </p>
         ))}
       </div>
@@ -171,17 +171,19 @@ export const ChatActionCard: React.FC<ChatActionCardProps> = ({
       {renderSummary()}
       <div className="flex gap-2 pt-1">
         <button
+          type="button"
           onClick={onConfirm}
           disabled={isExecuting}
-          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-primary-solid text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
+          className="min-h-11 flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-primary-solid text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           {isExecuting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
           {isExecuting ? 'Ejecutando...' : 'Confirmar'}
         </button>
         <button
+          type="button"
           onClick={onReject}
           disabled={isExecuting}
-          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-card text-foreground border border-border hover:bg-muted disabled:opacity-50 transition-colors"
+          className="min-h-11 flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-card text-foreground border border-border hover:bg-muted disabled:opacity-50 transition-colors"
         >
           <XCircle size={14} />
           Cancelar

@@ -52,6 +52,7 @@ export interface SalaryCycleSummary {
   cycleStatus: SalaryCycleStatus;
   nextPaydayDate: Date;
   daysUntilPayday: number;
+  isPaydayOverdue: boolean;
   incomeEntriesThisMonth: SalaryIncomeEntry[];
 }
 
@@ -133,7 +134,7 @@ function resolveNextPayday(input: {
   profile: PayrollProfile;
   remainingSalaryThisMonth: number;
   regularSalaryEntriesCount: number;
-}): { nextPaydayDate: Date; daysUntilPayday: number } {
+}): { nextPaydayDate: Date; daysUntilPayday: number; isPaydayOverdue: boolean } {
   const { referenceDate, profile, remainingSalaryThisMonth, regularSalaryEntriesCount } = input;
   const year = referenceDate.getFullYear();
   const month = referenceDate.getMonth();
@@ -149,9 +150,11 @@ function resolveNextPayday(input: {
       targetDay = upcoming ?? candidateDays[expectedIdx];
     }
     const nextPaydayDate = new Date(year, month, targetDay);
+    const dayDiff = calendarDayDifference(referenceDate, nextPaydayDate);
     return {
       nextPaydayDate,
-      daysUntilPayday: Math.max(0, calendarDayDifference(referenceDate, nextPaydayDate)),
+      daysUntilPayday: Math.max(0, dayDiff),
+      isPaydayOverdue: dayDiff < 0,
     };
   }
 
@@ -165,6 +168,7 @@ function resolveNextPayday(input: {
   return {
     nextPaydayDate,
     daysUntilPayday: Math.max(1, calendarDayDifference(referenceDate, nextPaydayDate)),
+    isPaydayOverdue: false,
   };
 }
 
@@ -173,7 +177,8 @@ function resolveCycleStatus(
   remainingSalaryThisMonth: number,
   receivedTowardsBase: number,
 ): SalaryCycleStatus {
-  if (monthlySalaryBase <= 0 || remainingSalaryThisMonth === 0) return 'completed';
+  if (monthlySalaryBase <= 0) return 'pending';
+  if (remainingSalaryThisMonth === 0) return 'completed';
   return receivedTowardsBase > 0 ? 'partial' : 'pending';
 }
 
@@ -201,7 +206,7 @@ export function computeSalaryCycle(input: {
       ? Math.min(100, Math.round((salaryReceivedTowardsBase / monthlySalaryBase) * 100))
       : 0;
 
-  const { nextPaydayDate, daysUntilPayday } = resolveNextPayday({
+  const { nextPaydayDate, daysUntilPayday, isPaydayOverdue } = resolveNextPayday({
     referenceDate,
     profile,
     remainingSalaryThisMonth,
@@ -227,6 +232,7 @@ export function computeSalaryCycle(input: {
     ),
     nextPaydayDate,
     daysUntilPayday,
+    isPaydayOverdue,
     incomeEntriesThisMonth: summary.entries,
   };
 }

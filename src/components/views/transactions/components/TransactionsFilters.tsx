@@ -136,6 +136,8 @@ export const TransactionsFilters: React.FC<TransactionsFiltersProps> = ({
             <SearchIcon size={16} className="text-muted-foreground" aria-hidden="true" />
           </div>
           <input
+            id="transactions-search"
+            name="transactions-search"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -145,6 +147,7 @@ export const TransactionsFilters: React.FC<TransactionsFiltersProps> = ({
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
               className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground hover:text-foreground"
               aria-label="Limpiar búsqueda"

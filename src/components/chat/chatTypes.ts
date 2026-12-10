@@ -1,6 +1,10 @@
 import type { ChatAction, ChatMessage } from '../../lib/gemini';
+import { AI_CHAT_STORAGE_KEY } from '../../utils/localData';
 
-export const AI_CHAT_STORAGE_KEY = 'moneytrack_ai_chat_history_v1';
+export { AI_CHAT_STORAGE_KEY };
+
+export const getAiChatStorageKey = (userId?: string | null): string =>
+  userId ? `${AI_CHAT_STORAGE_KEY}:${userId}` : AI_CHAT_STORAGE_KEY;
 
 // Máximo de mensajes del historial enviados a la API para evitar exceder tokens
 export const MAX_HISTORY_MESSAGES = 20;
@@ -83,10 +87,10 @@ export const createAiLedgerOperationId = (
   return `ledger-mutation:ai:${safeMessageId}:${safeScope}:${(hash >>> 0).toString(36)}`;
 };
 
-export function loadSavedChatMessages(): UIChatMessage[] {
+export function loadSavedChatMessages(userId?: string | null): UIChatMessage[] {
   if (typeof window === 'undefined') return [WELCOME_MESSAGE];
   try {
-    const saved = window.localStorage.getItem(AI_CHAT_STORAGE_KEY);
+    const saved = window.localStorage.getItem(getAiChatStorageKey(userId));
     if (saved) {
       const parsed = JSON.parse(saved) as UIChatMessage[];
       if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.role === 'model') {
@@ -99,13 +103,14 @@ export function loadSavedChatMessages(): UIChatMessage[] {
   return [WELCOME_MESSAGE];
 }
 
-export function persistChatMessages(messages: UIChatMessage[]): void {
+export function persistChatMessages(messages: UIChatMessage[], userId?: string | null): void {
   if (typeof window === 'undefined') return;
+  const storageKey = getAiChatStorageKey(userId);
   try {
     if (messages.length <= 1) {
-      window.localStorage.removeItem(AI_CHAT_STORAGE_KEY);
+      window.localStorage.removeItem(storageKey);
     } else {
-      window.localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-24)));
+      window.localStorage.setItem(storageKey, JSON.stringify(messages.slice(-24)));
     }
   } catch {
     // Ignore storage quota errors

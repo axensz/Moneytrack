@@ -34,7 +34,7 @@ export type CurrentDeviceState =
   | { kind: 'check-failed'; previous?: StableDeviceState };
 
 export type DeviceActionResult =
-  | { kind: 'success'; message: string }
+  | { kind: 'success'; message: string; action?: 'activate' | 'disable' | 'test' | 'time-zone' }
   | { kind: 'rate-limited'; retryAt: string }
   | { kind: 'error'; message: string };
 

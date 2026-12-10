@@ -22,14 +22,13 @@ import {
 } from '../../utils/firestoreHelpers';
 import { generateId, roundMoney } from '../../utils/formatters';
 import {
-  acquireAccountOperationLock,
   assertAtomicBatchCapacity,
-  createAccountOperationId,
   createAccountOperationRelease,
-  releaseAccountOperationLock,
   renewAccountOperationLock,
+  runWithAccountOperationLock,
 } from '../firestore/accountOrchestration';
 import { publishTransactionCacheMutation } from '../firestore/transactionPaginationCache';
+import { requireDecodedTransaction } from '../../utils/transactionDecoder';
 import type { MutateGuestLedgerFn } from './debtReceipts';
 
 const CLEARABLE_PAYMENT_FIELDS = [
@@ -124,11 +123,7 @@ const computeValidatedDeleteCreditReversals = (
 };
 
 async function runLockedDeleteDebt(userId: string, id: string): Promise<void> {
-  const operationId = createAccountOperationId('delete-debt');
-  let committed = false;
-
-  try {
-    await acquireAccountOperationLock(userId, operationId, 'delete-debt');
+  await runWithAccountOperationLock(userId, 'delete-debt', async (operationId, markCommitted) => {
     const txCollection = collection(db, `users/${userId}/transactions`);
     const debtRef = doc(db, `users/${userId}/debts`, id);
     const accountCollection = collection(db, `users/${userId}/accounts`);
@@ -177,7 +172,7 @@ async function runLockedDeleteDebt(userId: string, id: string): Promise<void> {
       { mergeFields: ['accountOperationLock'] }
     );
     await batch.commit();
-    committed = true;
+    markCommitted();
 
     if (linkedTransactions.length > 0) {
       publishTransactionCacheMutation({
@@ -186,11 +181,7 @@ async function runLockedDeleteDebt(userId: string, id: string): Promise<void> {
         transactionIds: linkedTransactions.map(transaction => transaction.id!),
       });
     }
-  } finally {
-    if (!committed) {
-      await releaseAccountOperationLock(userId, operationId, 'delete-debt').catch(() => undefined);
-    }
-  }
+  });
 }
 
 export async function executeDeleteDebt(input: {
@@ -263,11 +254,7 @@ async function runLockedReassignDebtAccount(
   debtId: string,
   nextAccountId?: string
 ): Promise<void> {
-  const operationId = createAccountOperationId('reassign-debt-account');
-  let committed = false;
-
-  try {
-    await acquireAccountOperationLock(userId, operationId, 'reassign-debt-account');
+  await runWithAccountOperationLock(userId, 'reassign-debt-account', async (operationId, markCommitted) => {
     const debtRef = doc(db, `users/${userId}/debts`, debtId);
     const linkedQuery = query(
       collection(db, `users/${userId}/transactions`),
@@ -283,10 +270,9 @@ async function runLockedReassignDebtAccount(
     }
 
     const persistedDebt = { ...(debtSnapshot.data() as Omit<Debt, 'id'>), id: debtId } as Debt;
-    const linkedTransactions = linkedSnapshot.docs.map(transactionDoc => ({
-      ...(transactionDoc.data() as Omit<Transaction, 'id'>),
-      id: transactionDoc.id,
-    } as Transaction));
+    const linkedTransactions = linkedSnapshot.docs.map(transactionDoc =>
+      requireDecodedTransaction(transactionDoc)
+    );
     const serverAccounts = accountSnapshot.docs.map(accountDoc => ({
       ...(accountDoc.data() as Omit<Account, 'id'>),
       id: accountDoc.id,
@@ -304,13 +290,8 @@ async function runLockedReassignDebtAccount(
     );
     await renewAccountOperationLock(userId, operationId, 'reassign-debt-account');
     await commitReassignDebtBatch({ userId, debtRef, nextAccountId, operationId, plan });
-    committed = true;
-  } finally {
-    if (!committed) {
-      await releaseAccountOperationLock(userId, operationId, 'reassign-debt-account')
-        .catch(() => undefined);
-    }
-  }
+    markCommitted();
+  });
 }
 
 export async function executeReassignDebtAccount(input: {

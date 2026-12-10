@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useAutoBudgetSync } from '../../hooks/useAutoBudgetSync';
+import { deterministicBudgetId } from '../../hooks/useBudgets';
 import type { BudgetSyncDiff } from '../../utils/salarySpendingPlan';
 
 const makeDiff = (overrides: Partial<BudgetSyncDiff> = {}): BudgetSyncDiff => ({
@@ -161,5 +162,118 @@ describe('useAutoBudgetSync — SPEC-1 & SPEC-2 (INV-1, INV-2, INV-3)', () => {
     // No debe crear el segundo presupuesto ni disparar onSynced de la sesión anterior
     expect(addBudget).toHaveBeenCalledTimes(1);
     expect(onSynced).not.toHaveBeenCalled();
+  });
+
+  it('H3: re-ejecuta automáticamente si diff cambia mientras una sincronización está en vuelo', async () => {
+    let releaseFirst!: () => void;
+    const addBudget = vi
+      .fn()
+      .mockReturnValueOnce(new Promise<void>(resolve => { releaseFirst = resolve; }))
+      .mockResolvedValue(undefined);
+    const updateBudget = vi.fn().mockResolvedValue(undefined);
+
+    const diff1 = makeDiff({
+      toCreate: [{ category: 'Alimentación', monthlyLimit: 500_000 }],
+      fingerprint: 'c:alimentacion=500000',
+    });
+    const diff2 = makeDiff({
+      toCreate: [{ category: 'Salud', monthlyLimit: 180_000 }],
+      fingerprint: 'c:salud=180000',
+    });
+
+    const { rerender } = renderHook(
+      ({ currentDiff }) =>
+        useAutoBudgetSync({
+          enabled: true,
+          ready: true,
+          sessionKey: 'user-a',
+          diff: currentDiff,
+          addBudget,
+          updateBudget,
+        }),
+      { initialProps: { currentDiff: diff1 } },
+    );
+
+    expect(addBudget).toHaveBeenCalledTimes(1);
+    expect(addBudget).toHaveBeenLastCalledWith({
+      category: 'Alimentación',
+      monthlyLimit: 500_000,
+      isActive: true,
+    });
+
+    // Llega un nuevo diff mientras el primero sigue en vuelo
+    rerender({ currentDiff: diff2 });
+    expect(addBudget).toHaveBeenCalledTimes(1);
+
+    // Al terminar el primero, debe converger automáticamente al segundo sin acción manual
+    await act(async () => {
+      releaseFirst();
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(addBudget).toHaveBeenCalledTimes(2);
+    expect(addBudget).toHaveBeenLastCalledWith({
+      category: 'Salud',
+      monthlyLimit: 180_000,
+      isActive: true,
+    });
+  });
+
+  it('H3: no duplica creación cuando onSnapshot tarda en reflejar el último presupuesto creado', async () => {
+    const addBudget = vi.fn().mockResolvedValue(undefined);
+    const updateBudget = vi.fn().mockResolvedValue(undefined);
+
+    const initialDiff = makeDiff({
+      toCreate: [
+        { category: 'Alimentación', monthlyLimit: 500_000 },
+        { category: 'Transporte', monthlyLimit: 240_000 },
+      ],
+      fingerprint: 'c:alimentacion=500000|c:transporte=240000',
+    });
+
+    const { rerender } = renderHook(
+      ({ currentDiff }) =>
+        useAutoBudgetSync({
+          enabled: true,
+          ready: true,
+          sessionKey: 'user-a',
+          diff: currentDiff,
+          addBudget,
+          updateBudget,
+        }),
+      { initialProps: { currentDiff: initialDiff } },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(addBudget).toHaveBeenCalledTimes(2);
+
+    // onSnapshot ya reflejó Alimentación pero todavía no refleja Transporte → fingerprint distinto
+    rerender({
+      currentDiff: makeDiff({
+        toCreate: [{ category: 'Transporte', monthlyLimit: 240_000 }],
+        fingerprint: 'c:transporte=240000',
+      }),
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // Transporte ya fue confirmado en el lote previo: NO debe volver a crearse
+    expect(addBudget).toHaveBeenCalledTimes(2);
+  });
+
+  it('H3: deterministicBudgetId genera IDs idempotentes por categoría normalizada y libres de colisiones simples', () => {
+    expect(deterministicBudgetId('Alimentación')).toBe(deterministicBudgetId('  alimentacion  '));
+    expect(deterministicBudgetId('Alimentación')).not.toBe(deterministicBudgetId('Transporte'));
+    expect(deterministicBudgetId('Alimentación')).toMatch(/^cat_[a-z0-9-]+_[a-z0-9]+$/);
   });
 });

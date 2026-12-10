@@ -113,6 +113,21 @@ interface UseNotificationPreferencesFormParams {
   onSave?: () => void;
 }
 
+function useDelayedCallback(delayMs: number) {
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+  }, []);
+
+  return (callback: () => void) => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      callback();
+    }, delayMs);
+  };
+}
+
 export function useNotificationPreferencesForm({
   preferences,
   updatePreferences,
@@ -159,13 +174,13 @@ export function useNotificationPreferencesForm({
     }
   };
 
+  const scheduleClose = useDelayedCallback(500);
+
   const handleSave = async () => {
     const ok = await persistDraft(localPreferences);
     if (ok) {
       showToast.success('Preferencias guardadas correctamente');
-      if (onSave) {
-        setTimeout(() => onSave(), 500);
-      }
+      if (onSave) scheduleClose(onSave);
     }
   };
 

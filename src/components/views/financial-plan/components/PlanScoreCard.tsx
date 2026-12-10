@@ -141,10 +141,10 @@ export const PlanScoreCard: React.FC<PlanScoreCardProps> = ({
             {topAction && (
               <div className="mb-5 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Lightbulb size={16} className="text-primary" />
+                  <Lightbulb size={16} className="text-primary-on-surface" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold text-primary uppercase tracking-wide">Tu prioridad este mes</p>
+                  <p className="text-[10px] font-bold text-primary-on-surface uppercase tracking-wide">Tu prioridad este mes</p>
                   <p className="text-sm font-black text-gray-900 dark:text-gray-100 mt-0.5">{topAction.label}</p>
                   <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
                     {topAction.category ? 'Ajusta' : 'Aparta'}{' '}
@@ -190,10 +190,10 @@ export const PlanScoreCard: React.FC<PlanScoreCardProps> = ({
             {plan.nextStep && (
               <div className="mt-5 flex items-start gap-2.5 p-3 rounded-xl bg-primary/5 border border-primary/15">
                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Lightbulb size={14} className="text-primary" />
+                  <Lightbulb size={14} className="text-primary-on-surface" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-primary uppercase tracking-wide">Siguiente paso</p>
+                  <p className="text-[10px] font-bold text-primary-on-surface uppercase tracking-wide">Siguiente paso</p>
                   <p className="text-xs text-gray-700 dark:text-gray-300 mt-0.5 leading-relaxed">
                     {plan.nextStep.message}
                   </p>

@@ -17,6 +17,9 @@ import type {
 } from '../../../../utils/salarySpendingPlan';
 
 function getPaydayHint(salaryPlan: MonthlySalaryPlan): string {
+  if (salaryPlan.monthlySalaryBase <= 0) {
+    return 'Configura tu ingreso mensual para proyectar tu próximo pago';
+  }
   const nextPaydayLabel = salaryPlan.nextPaydayDate.toLocaleDateString('es-CO', {
     day: 'numeric',
     month: 'short',
@@ -24,8 +27,11 @@ function getPaydayHint(salaryPlan: MonthlySalaryPlan): string {
   if (salaryPlan.remainingSalaryThisMonth <= 0) {
     return `Próximo pago estimado: ${nextPaydayLabel}`;
   }
+  if (salaryPlan.isPaydayOverdue) {
+    return `Esperado alrededor del ${nextPaydayLabel} (pendiente de registro)`;
+  }
   if (salaryPlan.daysUntilPayday === 0) {
-    return `Esperado alrededor del ${nextPaydayLabel} (muy pronto)`;
+    return `Esperado alrededor del ${nextPaydayLabel} (hoy)`;
   }
   const unit = salaryPlan.daysUntilPayday === 1 ? 'día' : 'días';
   return `Esperado alrededor del ${nextPaydayLabel} (en ${salaryPlan.daysUntilPayday} ${unit})`;
@@ -79,7 +85,11 @@ export function SalaryCycleBanner({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            {hasRemaining ? 'Restante de tu salario este mes' : 'Salario del mes completado'}
+            {salaryPlan.monthlySalaryBase <= 0
+              ? 'Sin ingreso salarial configurado'
+              : hasRemaining
+                ? 'Restante de tu salario este mes'
+                : 'Salario del mes completado'}
           </p>
           <p className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-foreground tabular-nums">
             {displayAmount(
@@ -112,7 +122,7 @@ export function SalaryCycleBanner({
 
       <div className="mt-3">
         <div
-          className="h-2 w-full rounded-full bg-border overflow-hidden"
+          className="h-2 w-full rounded-full bg-foreground/15 overflow-hidden"
           role="progressbar"
           aria-label="Porcentaje del salario mensual recibido"
           aria-valuenow={salaryPlan.receivedPct}
@@ -166,7 +176,7 @@ export function MonthlyDistributionSection({
             type="button"
             onClick={onToggleBreakdown}
             aria-expanded={showBreakdown}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-on-surface hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 px-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-on-surface hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span>Ver plan del restante</span>
             {showBreakdown ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}

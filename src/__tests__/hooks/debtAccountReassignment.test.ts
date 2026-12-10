@@ -35,6 +35,19 @@ vi.mock('../../hooks/firestore/accountOrchestration', () => ({
     if (M.renewShouldFail) throw new Error('lease perdido');
   },
   releaseAccountOperationLock: async () => { M.lockReleaseCalls += 1; },
+  runWithAccountOperationLock: async (
+    _userId: string,
+    _kind: string,
+    execute: (operationId: string, markCommitted: () => void) => Promise<void>
+  ) => {
+    let committed = false;
+    try {
+      M.lockAcquireCalls += 1;
+      await execute('reassign:test', () => { committed = true; });
+    } finally {
+      if (!committed) M.lockReleaseCalls += 1;
+    }
+  },
   assertAtomicBatchCapacity: (_name: string, writes: number) => {
     if (writes > 40) throw new Error('límite atómico');
   },

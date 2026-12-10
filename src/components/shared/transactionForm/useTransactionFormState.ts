@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAccountDomain,
   useBeneficiaryDomain,
@@ -63,6 +63,29 @@ function computeInstallmentPreview(params: {
   }
 }
 
+async function fetchOfficialTrmRate(url: string, signal: AbortSignal): Promise<number> {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('TRM request failed');
+  const data = await response.json() as Array<{ valor?: string }>;
+  const rate = Number(data[0]?.valor);
+  if (!Number.isFinite(rate) || rate <= 0) throw new Error('Invalid TRM response');
+  return rate;
+}
+
+function buildTrmStatusText(
+  officialTrmError: string,
+  convertedAmount: number | null,
+  officialTrmApplied: boolean,
+): string {
+  if (officialTrmError) return officialTrmError;
+  if (convertedAmount) {
+    return `${officialTrmApplied ? 'TRM oficial aplicada. ' : ''}Se registra en COP: ${formatCurrency(convertedAmount)}`;
+  }
+  return officialTrmApplied
+    ? 'TRM oficial aplicada'
+    : 'Convierte el gasto a COP para cupo y reportes';
+}
+
 function useTrmController(params: {
   newTransaction: NewTransaction;
   setNewTransaction: React.Dispatch<React.SetStateAction<NewTransaction>>;
@@ -72,12 +95,8 @@ function useTrmController(params: {
   officialTrmUrl: string;
 }) {
   const {
-    newTransaction,
-    setNewTransaction,
-    supportsForeignCurrency,
-    selectedCurrency,
-    convertedAmount,
-    officialTrmUrl,
+    newTransaction, setNewTransaction, supportsForeignCurrency,
+    selectedCurrency, convertedAmount, officialTrmUrl,
   } = params;
   const [isFetchingTrm, setIsFetchingTrm] = useState(false);
   const [officialTrmError, setOfficialTrmError] = useState('');
@@ -106,34 +125,39 @@ function useTrmController(params: {
     setNewTransaction(prev => ({ ...prev, exchangeRate: unformatNumber(value) }));
   }, [setNewTransaction]);
 
+  const trmAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    trmAbortRef.current?.abort();
+  }, []);
+
   const handleUseOfficialTrm = useCallback(async () => {
+    trmAbortRef.current?.abort();
+    const controller = new AbortController();
+    trmAbortRef.current = controller;
+
     setIsFetchingTrm(true);
     setOfficialTrmError('');
     setOfficialTrmApplied(false);
     try {
-      const response = await fetch(officialTrmUrl);
-      if (!response.ok) throw new Error('TRM request failed');
-      const data = await response.json() as Array<{ valor?: string }>;
-      const rate = Number(data[0]?.valor);
-      if (!Number.isFinite(rate) || rate <= 0) throw new Error('Invalid TRM response');
+      const rate = await fetchOfficialTrmRate(officialTrmUrl, controller.signal);
+      if (controller.signal.aborted) return;
       setNewTransaction(prev => ({ ...prev, exchangeRate: rate.toString() }));
       setOfficialTrmApplied(true);
-    } catch {
+    } catch (error) {
+      if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+        return;
+      }
       const hasManualRate = parseCurrency(String(newTransaction.exchangeRate || '')) > 0;
       setOfficialTrmError(hasManualRate
         ? 'No se pudo consultar la TRM oficial. La tasa actual queda manual.'
         : 'No se pudo consultar la TRM oficial. Ingresa la tasa manualmente.');
     } finally {
-      setIsFetchingTrm(false);
+      if (!controller.signal.aborted) setIsFetchingTrm(false);
     }
   }, [newTransaction.exchangeRate, officialTrmUrl, setNewTransaction]);
 
-  const trmStatusText = officialTrmError
-    || (convertedAmount
-      ? `${officialTrmApplied ? 'TRM oficial aplicada. ' : ''}Se registra en COP: ${formatCurrency(convertedAmount)}`
-      : (officialTrmApplied
-          ? 'TRM oficial aplicada'
-          : 'Convierte el gasto a COP para cupo y reportes'));
+  const trmStatusText = buildTrmStatusText(officialTrmError, convertedAmount, officialTrmApplied);
 
   return {
     isFetchingTrm,

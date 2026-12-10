@@ -53,6 +53,15 @@ vi.mock('../../hooks/firestore/accountOrchestration', () => ({
   releaseAccountOperationLock: async () => {
     M.lockReleaseCalls += 1;
   },
+  runWithAccountOperationLock: async (_u: string, _k: string, execute: (id: string, mark: () => void) => Promise<void>) => {
+    let committed = false;
+    try {
+      M.lockAcquireCalls += 1;
+      await execute('delete-debt:test', () => { committed = true; });
+    } finally {
+      if (!committed) M.lockReleaseCalls += 1;
+    }
+  },
   assertAtomicBatchCapacity: (_operation: string, count: number) => {
     if (count > 40) {
       throw new Error(

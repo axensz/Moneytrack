@@ -410,9 +410,11 @@ span {
   min-height: 44px;
 }
 
-@media (min-width: 641px) and (pointer: fine) {
-  :where(button:not(.btn-type):not(.header-icon)) {
-    min-height: 24px;
+@layer base {
+  @media (min-width: 641px) and (pointer: fine) {
+    :where(button:not(.btn-type):not(.header-icon)) {
+      min-height: 24px;
+    }
   }
 }
 

@@ -413,3 +413,190 @@ describe('computeBudgetSyncDiff — sincronización automática segura', () => {
     expect(diff.hasChanges).toBe(true);
   });
 });
+
+describe('H1 — evaluación mensual de compromisos fijos sin falsos pagados del mes anterior', () => {
+  it('el día 1 y el día 9 mantiene pendiente un compromiso mensual con dueDay futuro pagado el mes anterior', () => {
+    const recurringPayments: RecurringPayment[] = [
+      makeRecurring({ id: 'rp-rent', name: 'Arriendo', amount: 500_000, category: 'Vivienda', dueDay: 15 }),
+      makeRecurring({ id: 'rp-net', name: 'Internet', amount: 120_000, category: 'Servicios', dueDay: 20 }),
+    ];
+    const transactions: Transaction[] = [
+      makeTx({
+        id: 'may-rent',
+        amount: 500_000,
+        category: 'Vivienda',
+        recurringPaymentId: 'rp-rent',
+        date: new Date('2026-05-15T12:00:00'),
+      }),
+      makeTx({
+        id: 'may-net',
+        amount: 120_000,
+        category: 'Servicios',
+        recurringPaymentId: 'rp-net',
+        recurringCycle: '2026-4-20',
+        date: new Date('2026-05-20T12:00:00'),
+      }),
+    ];
+
+    for (const day of ['2026-06-01T12:00:00', '2026-06-09T12:00:00']) {
+      const plan = buildMonthlySalaryPlan({
+        transactions,
+        declaredIncome: 3_000_000,
+        recurringPayments,
+        referenceDate: new Date(day),
+      });
+
+      expect(plan.fixedCommitmentsTotal).toBe(620_000);
+      expect(plan.fixedPaidThisMonth).toBe(0);
+      expect(plan.fixedPendingThisMonth).toBe(620_000);
+      expect(plan.remainingSalaryBreakdown?.forPendingFixed).toBe(620_000);
+    }
+  });
+
+  it('reconoce pago anticipado dentro del mismo mes calendario y mantiene pendiente un anual pagado el año anterior', () => {
+    const recurringPayments: RecurringPayment[] = [
+      makeRecurring({ id: 'rp-rent', name: 'Arriendo', amount: 500_000, category: 'Vivienda', dueDay: 15 }),
+      makeRecurring({
+        id: 'rp-soat',
+        name: 'SOAT',
+        amount: 400_000,
+        category: 'Transporte',
+        dueDay: 20,
+        frequency: 'yearly',
+        createdAt: new Date('2025-06-10T12:00:00'),
+      }),
+    ];
+    const transactions: Transaction[] = [
+      makeTx({
+        id: 'june-early-rent',
+        amount: 500_000,
+        category: 'Vivienda',
+        recurringPaymentId: 'rp-rent',
+        date: new Date('2026-06-03T12:00:00'),
+      }),
+      makeTx({
+        id: 'soat-2025',
+        amount: 400_000,
+        category: 'Transporte',
+        recurringPaymentId: 'rp-soat',
+        date: new Date('2025-06-20T12:00:00'),
+      }),
+    ];
+
+    const plan = buildMonthlySalaryPlan({
+      transactions,
+      declaredIncome: 3_000_000,
+      recurringPayments,
+      referenceDate: new Date('2026-06-05T12:00:00'),
+    });
+
+    expect(plan.fixedCommitmentsTotal).toBe(900_000);
+    expect(plan.fixedPaidThisMonth).toBe(500_000);
+    expect(plan.fixedPendingThisMonth).toBe(400_000);
+  });
+});
+
+describe('M2 y M3 — casos borde de quincena, fecha vencida, ingreso cero, anuales y tope pequeño', () => {
+  it('M2: respeta paydayOverride explícito en nómina quincenal', () => {
+    const transactions: Transaction[] = [
+      makeTx({ type: 'income', amount: 1_500_000, category: 'Salario', date: new Date('2026-10-15T12:00:00') }),
+      makeTx({ type: 'income', amount: 1_500_000, category: 'Salario', date: new Date('2026-10-30T12:00:00') }),
+      makeTx({ type: 'income', amount: 1_500_000, category: 'Salario', date: new Date('2026-11-15T12:00:00') }),
+      makeTx({ type: 'income', amount: 1_500_000, category: 'Salario', date: new Date('2026-11-30T12:00:00') }),
+    ];
+
+    const plan = buildMonthlySalaryPlan({
+      transactions,
+      declaredIncome: 3_000_000,
+      payday: 27,
+      referenceDate: new Date('2026-12-05T12:00:00'),
+    });
+
+    expect(plan.isBiweekly).toBe(true);
+    expect(plan.typicalPayday).toBe(27);
+    expect(plan.nextPaydayDate.getDate()).toBe(12);
+  });
+
+  it('M2: marca isPaydayOverdue cuando ya pasó la fecha esperada del mes y aún falta salario', () => {
+    const plan = buildMonthlySalaryPlan({
+      transactions: [
+        makeTx({ type: 'income', amount: 2_000_000, category: 'Salario', date: new Date('2026-05-15T12:00:00') }),
+      ],
+      declaredIncome: 2_000_000,
+      payday: 15,
+      referenceDate: new Date('2026-06-20T12:00:00'),
+    });
+
+    expect(plan.remainingSalaryThisMonth).toBe(2_000_000);
+    expect(plan.isPaydayOverdue).toBe(true);
+  });
+
+  it('M2: marca cycleStatus como pending (no completed) cuando monthlySalaryBase <= 0', () => {
+    const plan = buildMonthlySalaryPlan({
+      transactions: [],
+      declaredIncome: 0,
+      referenceDate: new Date('2026-06-10T12:00:00'),
+    });
+
+    expect(plan.monthlySalaryBase).toBe(0);
+    expect(plan.cycleStatus).toBe('pending');
+  });
+
+  it('M3: incluye pagos periódicos anuales vencidos este mes en el tope de su categoría variable sin falso exceeded', () => {
+    const soat = makeRecurring({
+      id: 'rp-soat',
+      name: 'SOAT',
+      amount: 400_000,
+      category: 'Transporte',
+      dueDay: 10,
+      frequency: 'yearly',
+      createdAt: new Date('2025-06-05T12:00:00'),
+    });
+
+    const plan = buildMonthlySalaryPlan({
+      transactions: [
+        makeTx({ amount: 800_000, category: 'Alimentación', date: new Date('2026-05-10T12:00:00') }),
+        makeTx({ amount: 100_000, category: 'Transporte', date: new Date('2026-05-12T12:00:00') }),
+        makeTx({
+          amount: 400_000,
+          category: 'Transporte',
+          recurringPaymentId: 'rp-soat',
+          date: new Date('2026-06-10T12:00:00'),
+        }),
+        makeTx({ amount: 50_000, category: 'Transporte', date: new Date('2026-06-11T12:00:00') }),
+      ],
+      declaredIncome: 1_500_000,
+      recurringPayments: [soat],
+      expenseCategories: ['Alimentación', 'Transporte'],
+      referenceDate: new Date('2026-06-12T12:00:00'),
+    });
+
+    const transportAlloc = plan.categoryAllocations.find(c => c.category === 'Transporte');
+    expect(transportAlloc).toBeDefined();
+    expect(transportAlloc!.monthlyLimit).toBeGreaterThanOrEqual(450_000);
+    expect(transportAlloc!.status).not.toBe('exceeded');
+  });
+
+  it('M3: con variableSpendingCap pequeño (< ranked.length * minCap), la suma asignada nunca supera variableSpendingCap', () => {
+    const plan = buildMonthlySalaryPlan({
+      transactions: [
+        makeTx({ amount: 200_000, category: 'Alimentación', date: new Date('2026-05-05T12:00:00') }),
+        makeTx({ amount: 150_000, category: 'Transporte', date: new Date('2026-05-06T12:00:00') }),
+        makeTx({ amount: 120_000, category: 'Salud', date: new Date('2026-05-07T12:00:00') }),
+        makeTx({ amount: 100_000, category: 'Entretenimiento', date: new Date('2026-05-08T12:00:00') }),
+        makeTx({ amount: 90_000, category: 'Compras', date: new Date('2026-05-09T12:00:00') }),
+      ],
+      declaredIncome: 1_015_000,
+      recurringPayments: [
+        makeRecurring({ amount: 1_000_000, category: 'Vivienda', dueDay: 1 }),
+      ],
+      expenseCategories: ['Alimentación', 'Transporte', 'Salud', 'Entretenimiento', 'Compras'],
+      referenceDate: new Date('2026-06-10T12:00:00'),
+    });
+
+    expect(plan.variableSpendingCap).toBeGreaterThan(0);
+    expect(plan.variableSpendingCap).toBeLessThan(25_000);
+    const totalAllocated = plan.categoryAllocations.reduce((sum, item) => sum + item.monthlyLimit, 0);
+    expect(totalAllocated).toBeLessThanOrEqual(plan.variableSpendingCap);
+  });
+});

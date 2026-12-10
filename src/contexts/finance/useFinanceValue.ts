@@ -96,15 +96,17 @@ function usePlanningAndDebtDomains(
     ],
   );
 
+  const { restoreDebtPayment } = debtDomain;
+  const { restoreTransaction } = txDomain;
   const restoreTransactionWithDebtSync = useCallback(
     async (transaction: Transaction) => {
       if (transaction.debtId && transaction.category === LOAN_PAYMENT_CATEGORY) {
-        await debtDomain.restoreDebtPayment(transaction);
+        await restoreDebtPayment(transaction);
         return;
       }
-      await txDomain.restoreTransaction(transaction);
+      await restoreTransaction(transaction);
     },
-    [debtDomain, txDomain],
+    [restoreDebtPayment, restoreTransaction],
   );
 
   const budgetDomain = useBudgets(
@@ -126,40 +128,63 @@ function usePlanningAndDebtDomains(
   };
 }
 
-function assembleCoreFields(
+function useStatusAndTransactionFields(
   core: ReturnType<typeof useCoreFinanceDomains>,
   planning: ReturnType<typeof usePlanningAndDebtDomains>,
 ) {
-  const { firestoreData, txDomain, balanceDomain, accountDomain, categoryDomain, beneficiaryDomain } = core;
-  return {
+  const { firestoreData, txDomain, balanceDomain } = core;
+  const { deleteTransactionWithDebtSync, restoreTransactionWithDebtSync } = planning;
+  const notificationSourcesHydrated = firestoreData.notificationSourcesHydrated && balanceDomain.ready;
+  const firestoreError = firestoreData.error ?? balanceDomain.error;
+
+  return useMemo(() => ({
     transactions: txDomain.transactions,
     balanceTransactions: balanceDomain.transactions,
     balancesReady: balanceDomain.ready,
-    notificationSourcesHydrated: firestoreData.notificationSourcesHydrated && balanceDomain.ready,
+    notificationSourcesHydrated,
     balanceTransactionsServerSettled: balanceDomain.currentServerSettled,
     transactionsServerSettled: firestoreData.transactionsServerSettled,
     transactionsHeadExhaustive: firestoreData.transactionsHeadExhaustive,
     transactionsUnresolvedReason: firestoreData.transactionsUnresolvedReason,
     transactionsRetrying: firestoreData.transactionsRetrying,
-    accounts: accountDomain.accounts,
-    categories: categoryDomain.categories,
-    transactionBeneficiaries: beneficiaryDomain.beneficiaries,
-    defaultAccount: accountDomain.defaultAccount || null,
-    totalBalance: accountDomain.totalBalance,
     transactionsLoading: txDomain.loading,
-    accountsLoading: accountDomain.loading,
     hasMoreTransactions: firestoreData.hasMoreTransactions,
     loadingMoreTransactions: firestoreData.loadingMoreTransactions,
     loadMoreTransactions: firestoreData.loadMoreTransactions,
-    firestoreError: firestoreData.error ?? balanceDomain.error,
+    firestoreError,
     retryLoad: firestoreData.retryLoad,
     addTransaction: txDomain.addTransaction,
     addCreditPaymentAtomic: txDomain.addCreditPaymentAtomic,
     addRecurringTransactionAtomic: txDomain.addRecurringTransactionAtomic,
     linkRecurringTransactionAtomic: txDomain.linkRecurringTransactionAtomic,
-    restoreTransaction: planning.restoreTransactionWithDebtSync,
-    deleteTransaction: planning.deleteTransactionWithDebtSync,
+    restoreTransaction: restoreTransactionWithDebtSync,
+    deleteTransaction: deleteTransactionWithDebtSync,
     updateTransaction: txDomain.updateTransaction,
+  }), [
+    txDomain.transactions, txDomain.loading, txDomain.addTransaction,
+    txDomain.addCreditPaymentAtomic, txDomain.addRecurringTransactionAtomic,
+    txDomain.linkRecurringTransactionAtomic, txDomain.updateTransaction,
+    balanceDomain.transactions, balanceDomain.ready, balanceDomain.currentServerSettled,
+    notificationSourcesHydrated, firestoreError,
+    firestoreData.transactionsServerSettled, firestoreData.transactionsHeadExhaustive,
+    firestoreData.transactionsUnresolvedReason, firestoreData.transactionsRetrying,
+    firestoreData.hasMoreTransactions, firestoreData.loadingMoreTransactions,
+    firestoreData.loadMoreTransactions, firestoreData.retryLoad,
+    restoreTransactionWithDebtSync, deleteTransactionWithDebtSync,
+  ]);
+}
+
+function useAccountAndCatalogFields(core: ReturnType<typeof useCoreFinanceDomains>) {
+  const { accountDomain, categoryDomain, beneficiaryDomain } = core;
+  const defaultAccount = accountDomain.defaultAccount || null;
+
+  return useMemo(() => ({
+    accounts: accountDomain.accounts,
+    categories: categoryDomain.categories,
+    transactionBeneficiaries: beneficiaryDomain.beneficiaries,
+    defaultAccount,
+    totalBalance: accountDomain.totalBalance,
+    accountsLoading: accountDomain.loading,
     addAccount: accountDomain.addAccount,
     updateAccount: accountDomain.updateAccount,
     deleteAccount: accountDomain.deleteAccount,
@@ -174,17 +199,27 @@ function assembleCoreFields(
     deleteCategory: categoryDomain.deleteCategory,
     addTransactionBeneficiary: beneficiaryDomain.addBeneficiary,
     deleteTransactionBeneficiary: beneficiaryDomain.deleteBeneficiary,
-  };
+  }), [
+    accountDomain.accounts, defaultAccount, accountDomain.totalBalance, accountDomain.loading,
+    accountDomain.addAccount, accountDomain.updateAccount, accountDomain.deleteAccount,
+    accountDomain.archiveAccount, accountDomain.unarchiveAccount, accountDomain.mergeCreditCards,
+    accountDomain.setDefaultAccount, accountDomain.getAccountBalance, accountDomain.getCreditUsed,
+    accountDomain.getTransactionCountForAccount,
+    categoryDomain.categories, categoryDomain.addCategory, categoryDomain.deleteCategory,
+    beneficiaryDomain.beneficiaries, beneficiaryDomain.addBeneficiary, beneficiaryDomain.deleteBeneficiary,
+  ]);
 }
 
-function assemblePlanningFields(
+function useRecurringAndDebtFields(
   userId: string | null,
   core: ReturnType<typeof useCoreFinanceDomains>,
   planning: ReturnType<typeof usePlanningAndDebtDomains>,
 ) {
   const { firestoreData, recurringDomain } = core;
-  const { debtDomain, budgetDomain, savingsDomain } = planning;
-  return {
+  const { debtDomain } = planning;
+  const recurringHydrated = userId ? firestoreData.recurringHydrated : recurringDomain.hydrated;
+
+  return useMemo(() => ({
     recurringPayments: recurringDomain.recurringPayments,
     addRecurringPayment: recurringDomain.addRecurringPayment,
     updateRecurringPayment: recurringDomain.updateRecurringPayment,
@@ -196,7 +231,7 @@ function assemblePlanningFields(
     isOverdue: recurringDomain.isOverdue,
     getPaymentHistory: recurringDomain.getPaymentHistory,
     recurringStats: recurringDomain.stats,
-    recurringHydrated: userId ? firestoreData.recurringHydrated : recurringDomain.hydrated,
+    recurringHydrated,
     debts: debtDomain.debts,
     addDebt: debtDomain.addDebt,
     updateDebt: debtDomain.updateDebt,
@@ -209,8 +244,32 @@ function assemblePlanningFields(
     forgiveDebt: debtDomain.forgiveDebt,
     getDebtTransactions: debtDomain.getDebtTransactions,
     debtStats: debtDomain.stats,
+  }), [
+    recurringDomain.recurringPayments, recurringDomain.addRecurringPayment,
+    recurringDomain.updateRecurringPayment, recurringDomain.deleteRecurringPayment,
+    recurringDomain.isPaidForMonth, recurringDomain.getNextDueDate,
+    recurringDomain.getDaysUntilDue, recurringDomain.getDaysOverdue,
+    recurringDomain.isOverdue, recurringDomain.getPaymentHistory,
+    recurringDomain.stats, recurringHydrated,
+    debtDomain.debts, debtDomain.addDebt, debtDomain.updateDebt, debtDomain.deleteDebt,
+    debtDomain.reassignDebtAccount, debtDomain.registerDebtPayment, debtDomain.linkDebtPayment,
+    debtDomain.payDebtCycle, debtDomain.modifyDebtBalance, debtDomain.forgiveDebt,
+    debtDomain.getDebtTransactions, debtDomain.stats,
+  ]);
+}
+
+function useBudgetAndGoalFields(
+  userId: string | null,
+  core: ReturnType<typeof useCoreFinanceDomains>,
+  planning: ReturnType<typeof usePlanningAndDebtDomains>,
+) {
+  const { firestoreData } = core;
+  const { budgetDomain, savingsDomain } = planning;
+  const budgetsHydrated = userId ? firestoreData.budgetsHydrated : budgetDomain.hydrated;
+
+  return useMemo(() => ({
     budgets: budgetDomain.budgets,
-    budgetsHydrated: userId ? firestoreData.budgetsHydrated : budgetDomain.hydrated,
+    budgetsHydrated,
     addBudget: budgetDomain.addBudget,
     updateBudget: budgetDomain.updateBudget,
     deleteBudget: budgetDomain.deleteBudget,
@@ -224,67 +283,31 @@ function assemblePlanningFields(
     goalStatuses: savingsDomain.goalStatuses,
     goalStats: savingsDomain.stats,
     formatCurrency,
-  };
-}
-
-function assembleFinanceValue(
-  userId: string | null,
-  core: ReturnType<typeof useCoreFinanceDomains>,
-  planning: ReturnType<typeof usePlanningAndDebtDomains>,
-): FinanceContextValue {
-  return {
-    ...assembleCoreFields(core, planning),
-    ...assemblePlanningFields(userId, core, planning),
-  };
+  }), [
+    budgetDomain.budgets, budgetsHydrated, budgetDomain.addBudget,
+    budgetDomain.updateBudget, budgetDomain.deleteBudget,
+    budgetDomain.budgetStatuses, budgetDomain.stats,
+    savingsDomain.goals, savingsDomain.addGoal, savingsDomain.updateGoal,
+    savingsDomain.deleteGoal, savingsDomain.addSavings,
+    savingsDomain.goalStatuses, savingsDomain.stats,
+  ]);
 }
 
 export function useFinanceValue(userId: string | null): FinanceContextValue {
   const core = useCoreFinanceDomains(userId);
   const planning = usePlanningAndDebtDomains(userId, core);
+  const statusAndTx = useStatusAndTransactionFields(core, planning);
+  const accountAndCatalog = useAccountAndCatalogFields(core);
+  const recurringAndDebt = useRecurringAndDebtFields(userId, core, planning);
+  const budgetAndGoal = useBudgetAndGoalFields(userId, core, planning);
 
   return useMemo(
-    () => assembleFinanceValue(userId, core, planning),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      userId,
-      core.txDomain.transactions,
-      core.balanceDomain.transactions,
-      core.balanceDomain.ready,
-      core.balanceDomain.currentServerSettled,
-      core.balanceDomain.error,
-      core.firestoreData.notificationSourcesHydrated,
-      core.firestoreData.transactionsServerSettled,
-      core.firestoreData.transactionsHeadExhaustive,
-      core.firestoreData.transactionsUnresolvedReason,
-      core.firestoreData.transactionsRetrying,
-      core.firestoreData.hasMoreTransactions,
-      core.firestoreData.loadingMoreTransactions,
-      core.firestoreData.loadMoreTransactions,
-      core.firestoreData.error,
-      core.firestoreData.retryLoad,
-      core.firestoreData.budgetsHydrated,
-      core.firestoreData.recurringHydrated,
-      core.accountDomain.accounts,
-      core.accountDomain.defaultAccount,
-      core.accountDomain.totalBalance,
-      core.accountDomain.loading,
-      core.txDomain.loading,
-      core.categoryDomain.categories,
-      core.beneficiaryDomain.beneficiaries,
-      core.recurringDomain.recurringPayments,
-      core.recurringDomain.stats,
-      core.recurringDomain.hydrated,
-      planning.debtDomain.debts,
-      planning.debtDomain.stats,
-      planning.budgetDomain.budgets,
-      planning.budgetDomain.hydrated,
-      planning.budgetDomain.budgetStatuses,
-      planning.budgetDomain.stats,
-      planning.savingsDomain.goals,
-      planning.savingsDomain.goalStatuses,
-      planning.savingsDomain.stats,
-      planning.deleteTransactionWithDebtSync,
-      planning.restoreTransactionWithDebtSync,
-    ],
+    () => ({
+      ...statusAndTx,
+      ...accountAndCatalog,
+      ...recurringAndDebt,
+      ...budgetAndGoal,
+    }),
+    [statusAndTx, accountAndCatalog, recurringAndDebt, budgetAndGoal],
   );
 }

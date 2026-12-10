@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CategoryPieChart,
   buildPieSlices,
+  sliceColor,
   OTHER_CATEGORIES_LABEL,
 } from '../../components/views/stats/components/CategoryPieChart';
 
@@ -34,6 +35,15 @@ describe('buildPieSlices', () => {
   it('una sola categoría pequeña restante conserva su nombre', () => {
     const slices = buildPieSlices([{ name: 'A', value: 990 }, { name: 'B', value: 10 }]);
     expect(slices.map((s) => s.name)).toEqual(['A', 'B']);
+  });
+});
+
+describe('sliceColor', () => {
+  it('no repite colores entre porciones, incluida la 7.ª con nombre real', () => {
+    const data = Array.from({ length: 7 }, (_, i) => ({ name: `C${i}`, value: 100 }));
+    const slices = [...buildPieSlices(data)];
+    const colors = slices.map((s, i) => sliceColor(s, i));
+    expect(new Set(colors).size).toBe(colors.length);
   });
 });
 

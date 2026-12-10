@@ -50,8 +50,8 @@ export function buildPieSlices(data: CategoryDataPoint[]): CategoryDataPoint[] {
   return [...main, { name: OTHER_CATEGORIES_LABEL, value: restValue }];
 }
 
-const sliceColor = (item: CategoryDataPoint, index: number) =>
-  item.name === OTHER_CATEGORIES_LABEL
+export const sliceColor = (item: CategoryDataPoint, index: number) =>
+  item.name === OTHER_CATEGORIES_LABEL || index >= CHART_COLORS.length - 1
     ? CHART_COLORS[CHART_COLORS.length - 1]
     : CHART_COLORS[index % (CHART_COLORS.length - 1)];
 
@@ -65,7 +65,8 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
 }) => {
   const CustomTooltip = useChartTooltip(formatCurrency);
   const hasData = data.length > 0;
-  const chartData = useMemo(() => buildPieSlices(data), [data]);  const total = chartData.reduce((sum, item) => sum + item.value, 0);
+  const chartData = useMemo(() => buildPieSlices(data), [data]);
+  const total = chartData.reduce((sum, item) => sum + item.value, 0);
   const chartLabel = `Distribución de gastos por categoría. Total ${formatCurrency(total)} en ${chartData.length} grupos.`;
 
   return (

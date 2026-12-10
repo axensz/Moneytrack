@@ -8,7 +8,7 @@
 // (gris muted) queda reservado para la categoría agregada "Otras categorías".
 // Se usan hasta 6 porciones + el gris (ver MAX_PIE_SLICES en CategoryPieChart).
 export const CHART_COLORS = [
-  '#4c1d95', // violet-900
+  '#5b21b6', // violet-800
   '#6d28d9', // violet-700
   '#8b5cf6', // violet-500
   '#a78bfa', // violet-400

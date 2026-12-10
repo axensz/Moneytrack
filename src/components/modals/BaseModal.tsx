@@ -93,7 +93,7 @@ export function BaseModal({
         onClick={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
         tabIndex={-1}
-        className={`bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full ${maxWidth} outline-none focus-visible:outline-none ${closing ? 'animate-out fade-out zoom-out-95' : 'animate-in fade-in zoom-in-95'} ${className}`}
+        className={`bg-card text-card-foreground border border-border rounded-2xl shadow-xl w-full ${maxWidth} outline-none focus-visible:outline-none ${closing ? 'animate-out fade-out zoom-out-95' : 'animate-in fade-in zoom-in-95'} ${className}`}
         style={{
           maxHeight: 'calc(100dvh - 2rem)',
         }}
@@ -103,18 +103,19 @@ export function BaseModal({
           style={{ maxHeight: 'calc(100dvh - 2rem)' }}
         >
           {title && (
-            <div className="sticky top-0 z-10 flex justify-between items-center p-4 sm:p-6 border-b border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800">
-              <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className="sticky top-0 z-10 flex justify-between items-center p-4 sm:p-6 border-b border-border bg-card">
+              <h3 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
                 {titleIcon}
                 {title}
               </h3>
               {showCloseButton && (
                 <button
+                  type="button"
                   onClick={onClose}
                   aria-label={UI_TEXT.aria.close}
-                  className="control-target-44 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary min-w-[44px] min-h-[44px] flex items-center justify-center"
+                  className="control-target-44 text-muted-foreground hover:text-foreground transition-colors p-2 rounded-xl hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
-                  <CloseIcon size={20} />
+                  <CloseIcon size={20} aria-hidden="true" />
                 </button>
               )}
             </div>

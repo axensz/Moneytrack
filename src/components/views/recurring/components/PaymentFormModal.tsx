@@ -177,7 +177,7 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
                     setFormData({ ...formData, amount: rawValue });
                   }}
                   placeholder="0"
-                  className="input-base"
+                  className="input-base font-mono tabular-nums"
                 />
               </div>
 
@@ -279,8 +279,9 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
           </div>
 
           {/* Botones */}
-          <div className="flex gap-3 mt-6">
+          <div className="flex gap-3 mt-6 pt-4 border-t border-border">
             <button
+              type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
               className={`btn-submit flex-1 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
@@ -293,6 +294,7 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
                   : UI_TEXT.actions.create}
             </button>
             <button
+              type="button"
               onClick={() => guardedClose(onClose)}
               disabled={isSubmitting}
               className="btn-cancel"

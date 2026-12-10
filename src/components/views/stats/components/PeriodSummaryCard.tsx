@@ -130,9 +130,9 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
           {/* Query filters */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
             <div>
-              <label htmlFor="period-start-date" className="text-xs font-medium text-muted-foreground mb-1 block">
-                <Calendar size={12} className="inline mr-1" aria-hidden="true" />
-                Desde
+              <label htmlFor="period-start-date" className="flex items-center gap-1 text-xs font-medium text-muted-foreground mb-1">
+                <Calendar size={12} aria-hidden="true" />
+                <span>Desde</span>
               </label>
               <input
                 id="period-start-date"
@@ -143,9 +143,9 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="period-end-date" className="text-xs font-medium text-muted-foreground mb-1 block">
-                <Calendar size={12} className="inline mr-1" aria-hidden="true" />
-                Hasta
+              <label htmlFor="period-end-date" className="flex items-center gap-1 text-xs font-medium text-muted-foreground mb-1">
+                <Calendar size={12} aria-hidden="true" />
+                <span>Hasta</span>
               </label>
               <input
                 id="period-end-date"
@@ -156,9 +156,9 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="period-type" className="text-xs font-medium text-muted-foreground mb-1 block">
-                <ArrowRightLeft size={12} className="inline mr-1" aria-hidden="true" />
-                Tipo
+              <label htmlFor="period-type" className="flex items-center gap-1 text-xs font-medium text-muted-foreground mb-1">
+                <ArrowRightLeft size={12} aria-hidden="true" />
+                <span>Tipo</span>
               </label>
               <select
                 id="period-type"
@@ -172,9 +172,9 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="period-category" className="text-xs font-medium text-muted-foreground mb-1 block">
-                <Tag size={12} className="inline mr-1" aria-hidden="true" />
-                Categoría
+              <label htmlFor="period-category" className="flex items-center gap-1 text-xs font-medium text-muted-foreground mb-1">
+                <Tag size={12} aria-hidden="true" />
+                <span>Categoría</span>
               </label>
               <select
                 id="period-category"
@@ -189,9 +189,9 @@ export const PeriodSummaryCard: React.FC<PeriodSummaryCardProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="period-account" className="text-xs font-medium text-muted-foreground mb-1 block">
-                <Wallet size={12} className="inline mr-1" aria-hidden="true" />
-                Cuenta
+              <label htmlFor="period-account" className="flex items-center gap-1 text-xs font-medium text-muted-foreground mb-1">
+                <Wallet size={12} aria-hidden="true" />
+                <span>Cuenta</span>
               </label>
               <select
                 id="period-account"

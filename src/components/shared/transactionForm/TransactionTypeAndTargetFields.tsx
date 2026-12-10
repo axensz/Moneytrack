@@ -12,7 +12,7 @@ export function TransactionAccountField({
   selectableAccounts: Account[];
 }) {
   return (
-    <div className="order-4">
+    <div className="order-4 md:col-span-2 lg:col-span-5">
       <label htmlFor="tx-form-account" className="label-base">Cuenta</label>
       <select
         id="tx-form-account"
@@ -40,7 +40,7 @@ export function TransactionTypeSelector({
   isCreditCard: boolean;
 }) {
   return (
-    <div className="order-1 lg:col-span-3">
+    <div className="order-1 md:col-span-2 lg:col-span-12">
       <span className="label-base" id="tx-form-type-label">Tipo</span>
       <div className="flex gap-2" role="group" aria-labelledby="tx-form-type-label">
         <button
@@ -105,7 +105,7 @@ export function TransactionTargetField({
   const otherAccounts = selectableAccounts.filter(acc => acc.id !== newTransaction.accountId);
 
   return (
-    <div className="order-3">
+    <div className="order-3 lg:col-span-4">
       <label htmlFor="tx-form-target" className="label-base">{label}</label>
       {newTransaction.type === 'transfer' ? (
         <select

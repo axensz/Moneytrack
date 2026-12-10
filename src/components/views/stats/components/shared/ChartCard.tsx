@@ -24,15 +24,15 @@ export const ChartCard: React.FC<ChartCardProps> = ({
   <div className="card">
     <div className="flex items-center justify-between mb-6">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="text-lg font-semibold text-foreground">
           {title}
         </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           {subtitle}
         </p>
       </div>
-      <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-        <Icon size={20} className="text-purple-600 dark:text-purple-400" aria-hidden="true" />
+      <div className="p-2 bg-primary/10 rounded-lg">
+        <Icon size={20} className="text-primary-on-surface" aria-hidden="true" />
       </div>
     </div>
     {children}

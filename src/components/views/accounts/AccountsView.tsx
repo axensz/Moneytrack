@@ -57,29 +57,34 @@ const AccountsHeader: React.FC<{
         Administra tus cuentas bancarias y tarjetas de crédito
       </p>
     </div>
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
       {hasCreditCards && (
         <>
           <button
             type="button"
             onClick={onOpenOptimizer}
-            className="flex items-center gap-2 rounded-lg border border-border-accent bg-primary/10 px-4 py-2 text-sm font-medium text-primary-on-surface transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[44px]"
+            className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:border-border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[44px]"
           >
-            <Sparkles size={18} />
-            Próxima compra
+            <Sparkles size={16} className="text-primary-on-surface shrink-0" aria-hidden="true" />
+            <span>Próxima compra</span>
           </button>
           <button
             type="button"
             onClick={onOpenStatements}
-            className="flex items-center gap-2 rounded-lg border border-border-accent bg-primary/10 px-4 py-2 text-sm font-medium text-primary-on-surface transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[44px]"
+            className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:border-border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[44px]"
           >
-            <Receipt size={18} />
-            Extractos
+            <Receipt size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+            <span>Extractos</span>
           </button>
         </>
       )}
-      <button onClick={onCreateAccount} disabled={accountsLoading} className="btn-primary">
-        <NewIcon size={18} />
+      <button
+        type="button"
+        onClick={onCreateAccount}
+        disabled={accountsLoading}
+        className="btn-primary order-first w-full sm:order-none sm:w-auto"
+      >
+        <NewIcon size={18} aria-hidden="true" />
         {UI_TEXT.titles.newAccount}
       </button>
     </div>

@@ -241,7 +241,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = memo(({
                 {accountRoute}
               </p>
             </div>
-            <span className={`text-base sm:text-lg font-bold whitespace-nowrap shrink-0 ${amountClass}`}>
+            <span className={`text-base sm:text-lg font-bold font-mono tabular-nums whitespace-nowrap shrink-0 ${amountClass}`}>
               {amountPrefix} {displayAmount(transaction.amount)}
             </span>
           </div>
@@ -249,7 +249,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = memo(({
           {/* Info row */}
           <div className="flex items-center justify-between mt-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded bg-muted text-muted-foreground">
+              <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded border border-border/60 bg-muted group-hover:bg-card text-muted-foreground transition-colors">
                 {transaction.category}
               </span>
               {transaction.beneficiary && (
@@ -335,7 +335,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = memo(({
             </div>
             <div>
               <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">Monto</dt>
-              <dd className={`font-semibold ${amountClass}`}>{amountPrefix} {displayAmount(transaction.amount)}</dd>
+              <dd className={`font-semibold font-mono tabular-nums ${amountClass}`}>{amountPrefix} {displayAmount(transaction.amount)}</dd>
             </div>
             <div>
               <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">{isTransfer ? 'Cuentas' : 'Cuenta'}</dt>

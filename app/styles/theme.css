@@ -198,8 +198,9 @@
   --ring-seg-5: #818cf8; /* índigo */
   --ring-seg-6: #c084fc; /* violet claro (rampa balance) */
 
-  /* BORDERS & INPUTS DARK */
-  --border: #4c1d95;
+  /* BORDERS & INPUTS DARK — neutro pizarra coherente con --card (#1f2937);
+     --border-accent (#6d28d9) queda reservado a foco, hover y acentos de marca. */
+  --border: #334155;
   --border-accent: #6d28d9;
   --input: #1f2937;
   

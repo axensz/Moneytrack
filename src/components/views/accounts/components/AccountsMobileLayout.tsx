@@ -108,7 +108,7 @@ export const AccountsMobileLayout: React.FC<AccountsMobileLayoutProps> = (props)
   } = props;
 
   return (
-    <div className="lg:hidden">
+    <div className="lg:hidden pb-16">
       {availableAccounts.length > 0 && (
         <div className="mb-6">
           <AvailableDistributionRing
@@ -131,19 +131,15 @@ export const AccountsMobileLayout: React.FC<AccountsMobileLayoutProps> = (props)
 
       {availableAccounts.length > 0 && (
         <section aria-labelledby="accounts-mobile-available" className="mb-8">
-          <header className="mb-2 flex items-end justify-between gap-3 border-b border-border pb-2">
+          <header className="mb-2 flex items-center justify-between gap-3 border-b border-border pb-2">
             <div className="flex items-center gap-2">
               <Wallet size={18} className="text-primary" aria-hidden="true" />
               <h3 id="accounts-mobile-available" className="text-base font-bold text-foreground">
                 Disponible
               </h3>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
                 {availableAccounts.length}
               </span>
-            </div>
-            <div className="text-right">
-              <p className="text-xs font-medium text-muted-foreground">Saldo disponible</p>
-              <p className="font-mono text-lg font-bold text-success">{displayAnchor(availableSubtotal)}</p>
             </div>
           </header>
           <div className="divide-y divide-border">
